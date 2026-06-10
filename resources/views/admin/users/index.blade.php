@@ -65,6 +65,7 @@
                         <th class="px-4 py-3">{{ __('Name') }}</th>
                         <th class="px-4 py-3">{{ __('Email') }}</th>
                         <th class="px-4 py-3">{{ __('Roles') }}</th>
+                        <th class="px-4 py-3">{{ __('Contract') }}</th>
                         <th class="px-4 py-3">{{ __('Joined Date') }}</th>
                         <th class="px-4 py-3 text-right">{{ __('Actions') }}</th>
                     </tr>
@@ -101,6 +102,15 @@
                                         <span class="text-xs text-gray-400 italic">{{ __('No role') }}</span>
                                     @endforelse
                                 </div>
+                            </td>
+                            <td class="px-4 py-3 text-xs">
+                                @if($user->contract)
+                                    <span class="px-2 py-1 font-semibold leading-tight rounded-full bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                                        {{ $user->contract->name }} ({{ $user->contract->work_type }})
+                                    </span>
+                                @else
+                                    <span class="text-xs text-gray-400 italic">{{ __('No contract') }}</span>
+                                @endif
                             </td>
                             <td class="px-4 py-3 text-sm">
                                 {{ $user->created_at->format('M d, Y') }}

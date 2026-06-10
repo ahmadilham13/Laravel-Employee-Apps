@@ -182,13 +182,19 @@ Check sibling files, related controllers, models, or tests for established patte
 - Code should be readable; comments only for config files
 
 ### 20. Repository Pattern → `rules/repository-pattern.md`
-
 - Separate Controllers, Services, Interfaces, and Eloquent Repositories
 - Keep Controllers thin and focus on HTTP request/response
 - Service Layer houses business logic, validation coordination, transactions, and hashing
 - Interfaces define data contracts in `app/Repositories/Interfaces/`
 - Eloquent Repositories implement interfaces in `app/Repositories/Eloquent/`
 - Bind interfaces in `RepositoryServiceProvider` and register in `bootstrap/providers.php`
+
+### 21. Attendance & Geofencing → `rules/attendance-geofencing.md`
+- Timezone operations aligned to `Asia/Jakarta`
+- Geofencing calculations using Haversine formula
+- WFO requires geofence validation, WFH/WFA bypasses geofencing
+- Mandating early checkout reasons if before shift end time
+- Inline map container heights and resilient Leaflet.js rendering
 
 ## How to Apply
 

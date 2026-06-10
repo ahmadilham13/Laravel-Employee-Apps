@@ -52,6 +52,22 @@
                 @enderror
             </label>
 
+            <!-- Contract Selection -->
+            <label class="block text-sm">
+                <span class="text-gray-700 dark:text-gray-400 font-semibold">{{ __('Employment Contract') }}</span>
+                <select name="contract_id" class="block w-full mt-1 text-sm dark:text-gray-300 dark:border-gray-600 dark:bg-gray-700 form-select focus:border-purple-400 focus:outline-none focus:shadow-outline-purple dark:focus:shadow-outline-gray rounded-md">
+                    <option value="">-- {{ __('No Contract / Free Access') }} --</option>
+                    @foreach($contracts as $c)
+                        <option value="{{ $c->id }}" {{ old('contract_id', $user->contract_id) == $c->id ? 'selected' : '' }}>
+                            {{ $c->name }} ({{ $c->work_type }} | {{ substr($c->checkin_start, 0, 5) }} - {{ substr($c->checkin_end, 0, 5) }})
+                        </option>
+                    @endforeach
+                </select>
+                @error('contract_id')
+                    <span class="text-xs text-red-600 dark:text-red-400 mt-1 block">{{ $message }}</span>
+                @enderror
+            </label>
+
             <!-- Roles -->
             <div class="space-y-2 pt-2">
                 <span class="text-gray-700 dark:text-gray-400 font-semibold text-sm block">{{ __('Assign Roles') }}</span>

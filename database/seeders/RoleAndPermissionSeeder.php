@@ -2,6 +2,8 @@
 
 namespace Database\Seeders;
 
+use App\Models\Contract;
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -40,6 +42,15 @@ class RoleAndPermissionSeeder extends Seeder
             // Attendance management
             'view-attendance',
             'manage-attendance',
+
+            // Contract management
+            'view-contracts',
+            'create-contracts',
+            'edit-contracts',
+            'delete-contracts',
+
+            // Setting management
+            'manage-settings',
         ];
 
         // Create permissions
@@ -84,5 +95,41 @@ class RoleAndPermissionSeeder extends Seeder
         );
 
         $adminUser->syncRoles([$superAdminRole]);
+
+        // Seed default settings
+        Setting::firstOrCreate(['key' => 'office_latitude'], ['value' => '-6.200000']);
+        Setting::firstOrCreate(['key' => 'office_longitude'], ['value' => '106.816666']);
+        Setting::firstOrCreate(['key' => 'office_radius'], ['value' => '100']);
+
+        // Seed default contracts
+        Contract::firstOrCreate(
+            ['name' => 'WFO Standard Shift'],
+            [
+                'work_type' => 'WFO',
+                'checkin_start' => '08:00:00',
+                'checkin_end' => '08:15:00',
+                'checkout_time' => '17:00:00',
+            ]
+        );
+
+        Contract::firstOrCreate(
+            ['name' => 'WFH Flexible Shift'],
+            [
+                'work_type' => 'WFH',
+                'checkin_start' => '08:00:00',
+                'checkin_end' => '09:00:00',
+                'checkout_time' => '17:00:00',
+            ]
+        );
+
+        Contract::firstOrCreate(
+            ['name' => 'WFA Any Location Shift'],
+            [
+                'work_type' => 'WFA',
+                'checkin_start' => '07:00:00',
+                'checkin_end' => '10:00:00',
+                'checkout_time' => '16:00:00',
+            ]
+        );
     }
 }

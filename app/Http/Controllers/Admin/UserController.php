@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\ContractService;
 use App\Services\RoleService;
 use App\Services\UserService;
 use Illuminate\Http\RedirectResponse;
@@ -19,7 +20,8 @@ class UserController extends Controller
      */
     public function __construct(
         protected UserService $userService,
-        protected RoleService $roleService
+        protected RoleService $roleService,
+        protected ContractService $contractService
     ) {}
 
     /**
@@ -39,8 +41,9 @@ class UserController extends Controller
     public function create(): View
     {
         $roles = $this->roleService->getAllRoles();
+        $contracts = $this->contractService->allContracts();
 
-        return view('admin.users.create', compact('roles'));
+        return view('admin.users.create', compact('roles', 'contracts'));
     }
 
     /**
@@ -54,6 +57,7 @@ class UserController extends Controller
             'password' => ['required', Password::defaults()],
             'roles' => ['required', 'array'],
             'roles.*' => ['exists:roles,name'],
+            'contract_id' => ['nullable', 'exists:contracts,id'],
         ]);
 
         $this->userService->createUser($validated);
@@ -69,8 +73,9 @@ class UserController extends Controller
     {
         $roles = $this->roleService->getAllRoles();
         $userRoles = $user->roles->pluck('name')->toArray();
+        $contracts = $this->contractService->allContracts();
 
-        return view('admin.users.edit', compact('user', 'roles', 'userRoles'));
+        return view('admin.users.edit', compact('user', 'roles', 'userRoles', 'contracts'));
     }
 
     /**
@@ -84,6 +89,7 @@ class UserController extends Controller
             'password' => ['nullable', Password::defaults()],
             'roles' => ['required', 'array'],
             'roles.*' => ['exists:roles,name'],
+            'contract_id' => ['nullable', 'exists:contracts,id'],
         ]);
 
         $this->userService->updateUser($user, $validated);

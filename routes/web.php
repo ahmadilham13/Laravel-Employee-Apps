@@ -1,8 +1,12 @@
 <?php
 
+use App\Http\Controllers\Admin\AttendanceLogController;
+use App\Http\Controllers\Admin\ContractController;
 use App\Http\Controllers\Admin\PermissionController;
 use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Employee\AttendanceController as EmployeeAttendanceController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -18,6 +22,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    // Employee Attendance
+    Route::get('/attendance', [EmployeeAttendanceController::class, 'index'])->middleware('permission:view-attendance')->name('attendance.index');
+    Route::post('/attendance/checkin', [EmployeeAttendanceController::class, 'checkin'])->middleware('permission:view-attendance')->name('attendance.checkin');
+    Route::post('/attendance/checkout', [EmployeeAttendanceController::class, 'checkout'])->middleware('permission:view-attendance')->name('attendance.checkout');
 });
 
 Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(function () {
@@ -41,6 +50,21 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     Route::get('/permissions', [PermissionController::class, 'index'])->middleware('permission:view-permissions')->name('permissions.index');
     Route::post('/permissions', [PermissionController::class, 'store'])->middleware('permission:create-permissions')->name('permissions.store');
     Route::delete('/permissions/{permission}', [PermissionController::class, 'destroy'])->middleware('permission:create-permissions')->name('permissions.destroy');
+
+    // Contracts
+    Route::get('/contracts', [ContractController::class, 'index'])->middleware('permission:view-contracts')->name('contracts.index');
+    Route::get('/contracts/create', [ContractController::class, 'create'])->middleware('permission:create-contracts')->name('contracts.create');
+    Route::post('/contracts', [ContractController::class, 'store'])->middleware('permission:create-contracts')->name('contracts.store');
+    Route::get('/contracts/{id}/edit', [ContractController::class, 'edit'])->middleware('permission:edit-contracts')->name('contracts.edit');
+    Route::put('/contracts/{id}', [ContractController::class, 'update'])->middleware('permission:edit-contracts')->name('contracts.update');
+    Route::delete('/contracts/{id}', [ContractController::class, 'destroy'])->middleware('permission:delete-contracts')->name('contracts.destroy');
+
+    // Settings
+    Route::get('/settings', [SettingController::class, 'edit'])->middleware('permission:manage-settings')->name('settings.edit');
+    Route::put('/settings', [SettingController::class, 'update'])->middleware('permission:manage-settings')->name('settings.update');
+
+    // Attendance Monitoring Logs (Admin)
+    Route::get('/attendance-logs', [AttendanceLogController::class, 'index'])->middleware('permission:manage-attendance')->name('attendance-logs.index');
 });
 
 require __DIR__.'/auth.php';

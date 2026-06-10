@@ -1,0 +1,87 @@
+<x-app-layout>
+    <!-- Page title & Back button -->
+    <div class="flex items-center gap-3 my-6">
+        <a href="{{ route('admin.contracts.index') }}" class="p-2 hover:bg-gray-150 dark:hover:bg-gray-700 rounded-lg transition-colors text-purple-600 dark:text-purple-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+            </svg>
+        </a>
+        <div>
+            <h2 class="text-2xl font-semibold text-gray-700 dark:text-gray-200">
+                {{ __('Create Security / Shift Contract') }}
+            </h2>
+            <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                Define work shift rules, timing rules, and employee assignment parameters.
+            </p>
+        </div>
+    </div>
+
+    <!-- Form container -->
+    <div class="max-w-3xl mx-auto px-6 py-4 mb-8 bg-white rounded-lg shadow-md dark:bg-gray-800 border border-gray-150 dark:border-gray-700">
+        <form method="POST" action="{{ route('admin.contracts.store') }}" class="space-y-4">
+            @csrf
+
+            <!-- Contract Name -->
+            <label class="block text-sm">
+                <span class="text-gray-700 dark:text-gray-400 font-semibold">{{ __('Contract Name') }}</span>
+                <input type="text" name="name" value="{{ old('name') }}" placeholder="e.g. WFO Standard Shift, WFH Dev" required autofocus class="block w-full mt-1 text-sm dark:border-gray-650 dark:bg-gray-700 focus:border-purple-400 focus:outline-none focus:shadow-outline-purple dark:text-gray-300 dark:focus:shadow-outline-gray rounded-md form-input @error('name') border-red-600 focus:border-red-400 focus:shadow-outline-red @enderror" />
+                @error('name')
+                    <span class="text-xs text-red-650 dark:text-red-400 mt-1 block">{{ $message }}</span>
+                @enderror
+            </label>
+
+            <!-- Work Location Type -->
+            <label class="block text-sm">
+                <span class="text-gray-700 dark:text-gray-400 font-semibold">{{ __('Location Restrictions Type') }}</span>
+                <select name="work_type" class="block w-full mt-1 text-sm dark:text-gray-300 dark:border-gray-600 dark:bg-gray-700 form-select focus:border-purple-400 focus:outline-none focus:shadow-outline-purple dark:focus:shadow-outline-gray rounded-md">
+                    <option value="WFO" {{ old('work_type') == 'WFO' ? 'selected' : '' }}>{{ __('WFO (Work From Office - Radius Checked)') }}</option>
+                    <option value="WFH" {{ old('work_type') == 'WFH' ? 'selected' : '' }}>{{ __('WFH (Work From Home - Bypassed)') }}</option>
+                    <option value="WFA" {{ old('work_type') == 'WFA' ? 'selected' : '' }}>{{ __('WFA (Work From Anywhere - Bypassed)') }}</option>
+                </select>
+                @error('work_type')
+                    <span class="text-xs text-red-650 dark:text-red-400 mt-1 block">{{ $message }}</span>
+                @enderror
+            </label>
+
+            <!-- Grid for Timings -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- Check-in Start -->
+                <label class="block text-sm">
+                    <span class="text-gray-700 dark:text-gray-400 font-semibold">{{ __('Check-In Open') }}</span>
+                    <input type="time" name="checkin_start" value="{{ old('checkin_start', '08:00') }}" required class="block w-full mt-1 text-sm dark:border-gray-650 dark:bg-gray-700 focus:border-purple-400 focus:outline-none focus:shadow-outline-purple dark:text-gray-300 dark:focus:shadow-outline-gray rounded-md form-input @error('checkin_start') border-red-650 focus:border-red-400 focus:shadow-outline-red @enderror" />
+                    @error('checkin_start')
+                        <span class="text-xs text-red-650 dark:text-red-450 mt-1 block">{{ $message }}</span>
+                    @enderror
+                </label>
+
+                <!-- Check-in End (Lateness Threshold) -->
+                <label class="block text-sm">
+                    <span class="text-gray-700 dark:text-gray-400 font-semibold">{{ __('Check-In Lateness Threshold') }}</span>
+                    <input type="time" name="checkin_end" value="{{ old('checkin_end', '08:15') }}" required class="block w-full mt-1 text-sm dark:border-gray-650 dark:bg-gray-700 focus:border-purple-400 focus:outline-none focus:shadow-outline-purple dark:text-gray-300 dark:focus:shadow-outline-gray rounded-md form-input @error('checkin_end') border-red-650 focus:border-red-400 focus:shadow-outline-red @enderror" />
+                    @error('checkin_end')
+                        <span class="text-xs text-red-655 dark:text-red-400 mt-1 block">{{ $message }}</span>
+                    @enderror
+                </label>
+
+                <!-- Check-out Time -->
+                <label class="block text-sm">
+                    <span class="text-gray-700 dark:text-gray-400 font-semibold">{{ __('Regular Check-Out Time') }}</span>
+                    <input type="time" name="checkout_time" value="{{ old('checkout_time', '17:00') }}" required class="block w-full mt-1 text-sm dark:border-gray-655 dark:bg-gray-700 focus:border-purple-400 focus:outline-none focus:shadow-outline-purple dark:text-gray-300 dark:focus:shadow-outline-gray rounded-md form-input @error('checkout_time') border-red-650 focus:border-red-400 focus:shadow-outline-red @enderror" />
+                    @error('checkout_time')
+                        <span class="text-xs text-red-655 dark:text-red-400 mt-1 block">{{ $message }}</span>
+                    @enderror
+                </label>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex items-center justify-end gap-3 pt-4 border-t dark:border-gray-700">
+                <a href="{{ route('admin.contracts.index') }}" class="px-4 py-2 text-sm font-medium leading-5 text-gray-750 transition-colors duration-150 border border-gray-300 rounded-lg dark:text-gray-400 dark:border-gray-650 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:shadow-outline-gray">
+                    {{ __('Cancel') }}
+                </a>
+                <button type="submit" class="px-4 py-2 text-sm font-medium leading-5 text-white transition-colors duration-150 bg-purple-600 border border-transparent rounded-lg active:bg-purple-600 hover:bg-purple-700 focus:outline-none focus:shadow-outline-purple">
+                    {{ __('Save Contract') }}
+                </button>
+            </div>
+        </form>
+    </div>
+</x-app-layout>
