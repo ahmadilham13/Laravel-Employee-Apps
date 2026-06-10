@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Services\PermissionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -11,13 +12,18 @@ use Spatie\Permission\Models\Permission;
 class PermissionController extends Controller
 {
     /**
+     * Create a new PermissionController instance.
+     */
+    public function __construct(
+        protected PermissionService $permissionService
+    ) {}
+
+    /**
      * Display a listing of the permissions.
      */
     public function index(): View
     {
-        $permissions = Permission::with('roles')
-            ->withCount('roles')
-            ->get();
+        $permissions = $this->permissionService->getAllPermissionsWithRelations();
 
         return view('admin.permissions.index', compact('permissions'));
     }
@@ -31,13 +37,7 @@ class PermissionController extends Controller
             'name' => ['required', 'string', 'max:255', 'unique:permissions,name'],
         ]);
 
-        // Format names to lowercase with dashes
-        $name = str_replace(' ', '-', strtolower($validated['name']));
-
-        Permission::create([
-            'name' => $name,
-            'guard_name' => 'web',
-        ]);
+        $this->permissionService->createPermission($validated);
 
         return redirect()->route('admin.permissions.index')
             ->with('success', 'Permission created successfully.');
@@ -48,12 +48,12 @@ class PermissionController extends Controller
      */
     public function destroy(Permission $permission): RedirectResponse
     {
-        if ($permission->roles()->count() > 0) {
-            return redirect()->route('admin.permissions.index')
-                ->with('error', 'Cannot delete permission that is assigned to roles.');
-        }
+        $error = $this->permissionService->deletePermission($permission);
 
-        $permission->delete();
+        if ($error) {
+            return redirect()->route('admin.permissions.index')
+                ->with('error', $error);
+        }
 
         return redirect()->route('admin.permissions.index')
             ->with('success', 'Permission deleted successfully.');

@@ -181,6 +181,15 @@ Check sibling files, related controllers, models, or tests for established patte
 - No JS/CSS in Blade, no HTML in PHP classes
 - Code should be readable; comments only for config files
 
+### 20. Repository Pattern → `rules/repository-pattern.md`
+
+- Separate Controllers, Services, Interfaces, and Eloquent Repositories
+- Keep Controllers thin and focus on HTTP request/response
+- Service Layer houses business logic, validation coordination, transactions, and hashing
+- Interfaces define data contracts in `app/Repositories/Interfaces/`
+- Eloquent Repositories implement interfaces in `app/Repositories/Eloquent/`
+- Bind interfaces in `RepositoryServiceProvider` and register in `bootstrap/providers.php`
+
 ## How to Apply
 
 Always use a sub-agent to read rule files and explore this skill's content.
