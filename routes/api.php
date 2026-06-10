@@ -1,0 +1,31 @@
+<?php
+
+use App\Http\Controllers\Api\V1\LoginController;
+use App\Http\Controllers\Api\V1\UserAttendanceController;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| API Routes
+|--------------------------------------------------------------------------
+|
+| Here is where you can register API routes for your application. These
+| routes are loaded by the RouteServiceProvider within a group which
+| is assigned the "api" middleware group. Enjoy building your API!
+|
+*/
+
+Route::prefix('v1')->group(function () {
+    // Public routes
+    Route::post('/login', [LoginController::class, 'login']);
+
+    // Protected routes (requires Sanctum token)
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::post('/logout', [LoginController::class, 'logout']);
+
+        Route::get('/user', [UserAttendanceController::class, 'me']);
+        Route::post('/attendance/checkin', [UserAttendanceController::class, 'checkin']);
+        Route::post('/attendance/checkout', [UserAttendanceController::class, 'checkout']);
+        Route::get('/attendance/logs', [UserAttendanceController::class, 'logs']);
+    });
+});
