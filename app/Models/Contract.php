@@ -16,6 +16,9 @@ class Contract extends Model
         'checkin_start',
         'checkin_end',
         'checkout_time',
+        'working_hours_per_day',
+        'break_start',
+        'break_end',
     ];
 
     /**

@@ -49,16 +49,16 @@
                 <!-- Check-in Start -->
                 <label class="block text-sm">
                     <span class="text-gray-700 dark:text-gray-400 font-semibold">{{ __('Check-In Open') }}</span>
-                    <input type="time" name="checkin_start" value="{{ old('checkin_start', substr($contract->checkin_start, 0, 5)) }}" required class="block w-full mt-1 text-sm dark:border-gray-655 dark:bg-gray-700 focus:border-purple-400 focus:outline-none focus:shadow-outline-purple dark:text-gray-300 dark:focus:shadow-outline-gray rounded-md form-input @error('checkin_start') border-red-650 focus:border-red-400 focus:shadow-outline-red @enderror" />
+                    <input type="time" name="checkin_start" value="{{ old('checkin_start', \Carbon\Carbon::parse($contract->checkin_start)->format('H:i')) }}" required class="block w-full mt-1 text-sm dark:border-gray-650 dark:bg-gray-700 focus:border-purple-400 focus:outline-none focus:shadow-outline-purple dark:text-gray-300 dark:focus:shadow-outline-gray rounded-md form-input @error('checkin_start') border-red-650 focus:border-red-400 focus:shadow-outline-red @enderror" />
                     @error('checkin_start')
                         <span class="text-xs text-red-650 dark:text-red-450 mt-1 block">{{ $message }}</span>
                     @enderror
                 </label>
 
-                <!-- Check-in End -->
+                <!-- Check-in End (Lateness Threshold) -->
                 <label class="block text-sm">
                     <span class="text-gray-700 dark:text-gray-400 font-semibold">{{ __('Check-In Lateness Threshold') }}</span>
-                    <input type="time" name="checkin_end" value="{{ old('checkin_end', substr($contract->checkin_end, 0, 5)) }}" required class="block w-full mt-1 text-sm dark:border-gray-655 dark:bg-gray-700 focus:border-purple-400 focus:outline-none focus:shadow-outline-purple dark:text-gray-300 dark:focus:shadow-outline-gray rounded-md form-input @error('checkin_end') border-red-650 focus:border-red-400 focus:shadow-outline-red @enderror" />
+                    <input type="time" name="checkin_end" value="{{ old('checkin_end', \Carbon\Carbon::parse($contract->checkin_end)->format('H:i')) }}" required class="block w-full mt-1 text-sm dark:border-gray-650 dark:bg-gray-700 focus:border-purple-400 focus:outline-none focus:shadow-outline-purple dark:text-gray-300 dark:focus:shadow-outline-gray rounded-md form-input @error('checkin_end') border-red-650 focus:border-red-400 focus:shadow-outline-red @enderror" />
                     @error('checkin_end')
                         <span class="text-xs text-red-655 dark:text-red-400 mt-1 block">{{ $message }}</span>
                     @enderror
@@ -67,8 +67,39 @@
                 <!-- Check-out Time -->
                 <label class="block text-sm">
                     <span class="text-gray-700 dark:text-gray-400 font-semibold">{{ __('Regular Check-Out Time') }}</span>
-                    <input type="time" name="checkout_time" value="{{ old('checkout_time', substr($contract->checkout_time, 0, 5)) }}" required class="block w-full mt-1 text-sm dark:border-gray-655 dark:bg-gray-700 focus:border-purple-400 focus:outline-none focus:shadow-outline-purple dark:text-gray-300 dark:focus:shadow-outline-gray rounded-md form-input @error('checkout_time') border-red-650 focus:border-red-400 focus:shadow-outline-red @enderror" />
+                    <input type="time" name="checkout_time" value="{{ old('checkout_time', \Carbon\Carbon::parse($contract->checkout_time)->format('H:i')) }}" required class="block w-full mt-1 text-sm dark:border-gray-655 dark:bg-gray-700 focus:border-purple-400 focus:outline-none focus:shadow-outline-purple dark:text-gray-300 dark:focus:shadow-outline-gray rounded-md form-input @error('checkout_time') border-red-650 focus:border-red-400 focus:shadow-outline-red @enderror" />
                     @error('checkout_time')
+                        <span class="text-xs text-red-655 dark:text-red-400 mt-1 block">{{ $message }}</span>
+                    @enderror
+                </label>
+            </div>
+
+            <!-- Grid for Working Hours & Break -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- Working Hours Per Day -->
+                <label class="block text-sm">
+                    <span class="text-gray-700 dark:text-gray-400 font-semibold">{{ __('Working Hours Per Day (Minutes)') }}</span>
+                    <input type="number" min="1" name="working_hours_per_day" value="{{ old('working_hours_per_day', $contract->working_hours_per_day) }}" required class="block w-full mt-1 text-sm dark:border-gray-650 dark:bg-gray-700 focus:border-purple-400 focus:outline-none focus:shadow-outline-purple dark:text-gray-300 dark:focus:shadow-outline-gray rounded-md form-input @error('working_hours_per_day') border-red-650 focus:border-red-400 focus:shadow-outline-red @enderror" />
+                    <span class="text-xs text-gray-500 mt-1 block">e.g. 480 for 8 hours</span>
+                    @error('working_hours_per_day')
+                        <span class="text-xs text-red-650 dark:text-red-450 mt-1 block">{{ $message }}</span>
+                    @enderror
+                </label>
+
+                <!-- Break Start -->
+                <label class="block text-sm">
+                    <span class="text-gray-700 dark:text-gray-400 font-semibold">{{ __('Break Start Time') }}</span>
+                    <input type="time" name="break_start" value="{{ old('break_start', $contract->break_start ? \Carbon\Carbon::parse($contract->break_start)->format('H:i') : '') }}" class="block w-full mt-1 text-sm dark:border-gray-650 dark:bg-gray-700 focus:border-purple-400 focus:outline-none focus:shadow-outline-purple dark:text-gray-300 dark:focus:shadow-outline-gray rounded-md form-input @error('break_start') border-red-650 focus:border-red-400 focus:shadow-outline-red @enderror" />
+                    @error('break_start')
+                        <span class="text-xs text-red-655 dark:text-red-400 mt-1 block">{{ $message }}</span>
+                    @enderror
+                </label>
+
+                <!-- Break End -->
+                <label class="block text-sm">
+                    <span class="text-gray-700 dark:text-gray-400 font-semibold">{{ __('Break End Time') }}</span>
+                    <input type="time" name="break_end" value="{{ old('break_end', $contract->break_end ? \Carbon\Carbon::parse($contract->break_end)->format('H:i') : '') }}" class="block w-full mt-1 text-sm dark:border-gray-655 dark:bg-gray-700 focus:border-purple-400 focus:outline-none focus:shadow-outline-purple dark:text-gray-300 dark:focus:shadow-outline-gray rounded-md form-input @error('break_end') border-red-650 focus:border-red-400 focus:shadow-outline-red @enderror" />
+                    @error('break_end')
                         <span class="text-xs text-red-655 dark:text-red-400 mt-1 block">{{ $message }}</span>
                     @enderror
                 </label>

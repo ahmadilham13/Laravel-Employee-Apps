@@ -122,6 +122,35 @@
               </li>
             @endcan
 
+            @can('view-attendance')
+              <li class="relative px-6 py-3">
+                @if(request()->routeIs('employee.working-hours.*'))
+                  <span
+                    class="absolute inset-y-0 left-0 w-1 bg-purple-600 rounded-tr-lg rounded-br-lg"
+                    aria-hidden="true"
+                  ></span>
+                @endif
+                <a
+                  class="inline-flex items-center w-full text-sm font-semibold transition-colors duration-150 hover:text-gray-800 dark:hover:text-gray-200 {{ request()->routeIs('employee.working-hours.*') ? 'text-gray-800 dark:text-gray-100' : '' }}"
+                  href="{{ route('employee.working-hours.index') }}"
+                >
+                  <svg
+                    class="w-5 h-5"
+                    aria-hidden="true"
+                    fill="none"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                  </svg>
+                  <span class="ml-4">Total Jam Kerja</span>
+                </a>
+              </li>
+            @endcan
+
             <!-- Staff Administration Dropdown -->
             @canany(['view-users', 'view-contracts', 'manage-attendance', 'approve-leaves'])
               <li class="relative px-6 py-3" x-data="{ isStaffOpen: {{ request()->routeIs('admin.users.*') || request()->routeIs('admin.contracts.*') || request()->routeIs('admin.attendance-logs.*') || request()->routeIs('admin.leave-requests.*') ? 'true' : 'false' }} }">
@@ -219,6 +248,20 @@
                         href="{{ route('admin.attendance-logs.index') }}"
                       >
                         <span class="ml-4">Attendance Logs</span>
+                      </a>
+                    </li>
+                    <li class="relative px-2 py-1">
+                      @if(request()->routeIs('admin.working-hours.*'))
+                        <span
+                          class="absolute inset-y-0 left-0 w-1 bg-purple-600 rounded-tr-lg rounded-br-lg"
+                          aria-hidden="true"
+                        ></span>
+                      @endif
+                      <a
+                        class="inline-flex items-center w-full text-sm font-semibold transition-colors duration-150 hover:text-gray-800 dark:hover:text-gray-200 {{ request()->routeIs('admin.working-hours.*') ? 'text-gray-800 dark:text-gray-100' : '' }}"
+                        href="{{ route('admin.working-hours.index') }}"
+                      >
+                        <span class="ml-4">Total Jam Kerja Karyawan</span>
                       </a>
                     </li>
                   @endcan
@@ -473,6 +516,35 @@
               </li>
             @endcan
 
+            @can('view-attendance')
+              <li class="relative px-6 py-3">
+                @if(request()->routeIs('employee.working-hours.*'))
+                  <span
+                    class="absolute inset-y-0 left-0 w-1 bg-purple-600 rounded-tr-lg rounded-br-lg"
+                    aria-hidden="true"
+                  ></span>
+                @endif
+                <a
+                  class="inline-flex items-center w-full text-sm font-semibold transition-colors duration-150 hover:text-gray-800 dark:hover:text-gray-200 {{ request()->routeIs('employee.working-hours.*') ? 'text-gray-800 dark:text-gray-100' : '' }}"
+                  href="{{ route('employee.working-hours.index') }}"
+                >
+                  <svg
+                    class="w-5 h-5"
+                    aria-hidden="true"
+                    fill="none"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                  </svg>
+                  <span class="ml-4">Total Jam Kerja</span>
+                </a>
+              </li>
+            @endcan
+
             <!-- Staff Administration Dropdown -->
             @canany(['view-users', 'view-contracts', 'manage-attendance', 'approve-leaves'])
               <li class="relative px-6 py-3" x-data="{ isStaffOpen: {{ request()->routeIs('admin.users.*') || request()->routeIs('admin.contracts.*') || request()->routeIs('admin.attendance-logs.*') || request()->routeIs('admin.leave-requests.*') ? 'true' : 'false' }} }">
@@ -570,6 +642,20 @@
                         href="{{ route('admin.attendance-logs.index') }}"
                       >
                         <span class="ml-4">Attendance Logs</span>
+                      </a>
+                    </li>
+                    <li class="relative px-2 py-1">
+                      @if(request()->routeIs('admin.working-hours.*'))
+                        <span
+                          class="absolute inset-y-0 left-0 w-1 bg-purple-600 rounded-tr-lg rounded-br-lg"
+                          aria-hidden="true"
+                        ></span>
+                      @endif
+                      <a
+                        class="inline-flex items-center w-full text-sm font-semibold transition-colors duration-150 hover:text-gray-800 dark:hover:text-gray-200 {{ request()->routeIs('admin.working-hours.*') ? 'text-gray-800 dark:text-gray-100' : '' }}"
+                        href="{{ route('admin.working-hours.index') }}"
+                      >
+                        <span class="ml-4">Total Jam Kerja Karyawan</span>
                       </a>
                     </li>
                   @endcan

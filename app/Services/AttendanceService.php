@@ -114,12 +114,51 @@ class AttendanceService
             $earlyLeavingReason = trim($reason);
         }
 
+        // Calculate Work Duration, Overtime, and Deficit
+        $checkinTime = \Carbon\Carbon::parse($attendance->checkin_time);
+        $checkoutTime = \Carbon\Carbon::parse($currentTime);
+        
+        $totalDurationMinutes = $checkinTime->diffInMinutes($checkoutTime);
+        $breakDurationMinutes = 0;
+
+        if ($contract->break_start && $contract->break_end) {
+            $breakStart = \Carbon\Carbon::parse($contract->break_start);
+            $breakEnd = \Carbon\Carbon::parse($contract->break_end);
+            
+            // Adjust break times to today
+            $breakStart->setDate($now->year, $now->month, $now->day);
+            $breakEnd->setDate($now->year, $now->month, $now->day);
+
+            // Calculate overlap between working time and break time
+            $overlapStart = $checkinTime->max($breakStart);
+            $overlapEnd = $checkoutTime->min($breakEnd);
+
+            if ($overlapStart < $overlapEnd) {
+                $breakDurationMinutes = $overlapStart->diffInMinutes($overlapEnd);
+            }
+        }
+
+        $workDurationMinutes = $totalDurationMinutes - $breakDurationMinutes;
+        $workingHoursPerDay = $contract->working_hours_per_day ?? 480;
+
+        $overtimeMinutes = 0;
+        $deficitMinutes = 0;
+
+        if ($workDurationMinutes > $workingHoursPerDay) {
+            $overtimeMinutes = $workDurationMinutes - $workingHoursPerDay;
+        } elseif ($workDurationMinutes < $workingHoursPerDay) {
+            $deficitMinutes = $workingHoursPerDay - $workDurationMinutes;
+        }
+
         $this->attendanceRepository->update($attendance, [
             'checkout_time' => $currentTime,
             'checkout_latitude' => $latitude,
             'checkout_longitude' => $longitude,
             'checkout_status' => $checkoutStatus,
             'early_leaving_reason' => $earlyLeavingReason,
+            'work_duration_minutes' => $workDurationMinutes,
+            'overtime_minutes' => $overtimeMinutes,
+            'deficit_minutes' => $deficitMinutes,
         ]);
 
         return $attendance->fresh();

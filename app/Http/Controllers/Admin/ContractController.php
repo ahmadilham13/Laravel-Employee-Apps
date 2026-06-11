@@ -47,6 +47,9 @@ class ContractController extends Controller
             'checkin_start' => ['required', 'date_format:H:i'],
             'checkin_end' => ['required', 'date_format:H:i'],
             'checkout_time' => ['required', 'date_format:H:i'],
+            'working_hours_per_day' => ['required', 'integer', 'min:1'],
+            'break_start' => ['nullable', 'date_format:H:i'],
+            'break_end' => ['nullable', 'date_format:H:i', 'after:break_start'],
         ]);
 
         $this->contractService->createContract($validated);
@@ -76,6 +79,9 @@ class ContractController extends Controller
             'checkin_start' => ['required', 'date_format:H:i'],
             'checkin_end' => ['required', 'date_format:H:i'],
             'checkout_time' => ['required', 'date_format:H:i'],
+            'working_hours_per_day' => ['required', 'integer', 'min:1'],
+            'break_start' => ['nullable', 'date_format:H:i'],
+            'break_end' => ['nullable', 'date_format:H:i', 'after:break_start'],
         ]);
 
         $this->contractService->updateContract($id, $validated);

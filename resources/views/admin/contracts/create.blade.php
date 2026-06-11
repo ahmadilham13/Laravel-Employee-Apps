@@ -73,6 +73,37 @@
                 </label>
             </div>
 
+            <!-- Grid for Working Hours & Break -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- Working Hours Per Day -->
+                <label class="block text-sm">
+                    <span class="text-gray-700 dark:text-gray-400 font-semibold">{{ __('Working Hours Per Day (Minutes)') }}</span>
+                    <input type="number" min="1" name="working_hours_per_day" value="{{ old('working_hours_per_day', 480) }}" required class="block w-full mt-1 text-sm dark:border-gray-650 dark:bg-gray-700 focus:border-purple-400 focus:outline-none focus:shadow-outline-purple dark:text-gray-300 dark:focus:shadow-outline-gray rounded-md form-input @error('working_hours_per_day') border-red-650 focus:border-red-400 focus:shadow-outline-red @enderror" />
+                    <span class="text-xs text-gray-500 mt-1 block">e.g. 480 for 8 hours</span>
+                    @error('working_hours_per_day')
+                        <span class="text-xs text-red-650 dark:text-red-450 mt-1 block">{{ $message }}</span>
+                    @enderror
+                </label>
+
+                <!-- Break Start -->
+                <label class="block text-sm">
+                    <span class="text-gray-700 dark:text-gray-400 font-semibold">{{ __('Break Start Time') }}</span>
+                    <input type="time" name="break_start" value="{{ old('break_start', '12:00') }}" class="block w-full mt-1 text-sm dark:border-gray-650 dark:bg-gray-700 focus:border-purple-400 focus:outline-none focus:shadow-outline-purple dark:text-gray-300 dark:focus:shadow-outline-gray rounded-md form-input @error('break_start') border-red-650 focus:border-red-400 focus:shadow-outline-red @enderror" />
+                    @error('break_start')
+                        <span class="text-xs text-red-655 dark:text-red-400 mt-1 block">{{ $message }}</span>
+                    @enderror
+                </label>
+
+                <!-- Break End -->
+                <label class="block text-sm">
+                    <span class="text-gray-700 dark:text-gray-400 font-semibold">{{ __('Break End Time') }}</span>
+                    <input type="time" name="break_end" value="{{ old('break_end', '13:00') }}" class="block w-full mt-1 text-sm dark:border-gray-655 dark:bg-gray-700 focus:border-purple-400 focus:outline-none focus:shadow-outline-purple dark:text-gray-300 dark:focus:shadow-outline-gray rounded-md form-input @error('break_end') border-red-650 focus:border-red-400 focus:shadow-outline-red @enderror" />
+                    @error('break_end')
+                        <span class="text-xs text-red-655 dark:text-red-400 mt-1 block">{{ $message }}</span>
+                    @enderror
+                </label>
+            </div>
+
             <!-- Actions -->
             <div class="flex items-center justify-end gap-3 pt-4 border-t dark:border-gray-700">
                 <a href="{{ route('admin.contracts.index') }}" class="px-4 py-2 text-sm font-medium leading-5 text-gray-750 transition-colors duration-150 border border-gray-300 rounded-lg dark:text-gray-400 dark:border-gray-650 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:shadow-outline-gray">

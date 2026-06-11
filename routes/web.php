@@ -7,8 +7,10 @@ use App\Http\Controllers\Admin\PermissionController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\WorkingHourController as AdminWorkingHourController;
 use App\Http\Controllers\Employee\AttendanceController as EmployeeAttendanceController;
 use App\Http\Controllers\Employee\LeaveRequestController as EmployeeLeaveRequestController;
+use App\Http\Controllers\Employee\WorkingHourController as EmployeeWorkingHourController;
 use App\Http\Controllers\ProfileController;
 use App\Services\LeaveRequestService;
 use Carbon\Carbon;
@@ -70,6 +72,9 @@ Route::middleware('auth')->group(function () {
         Route::post('/leave-requests', [EmployeeLeaveRequestController::class, 'store'])->name('leave-requests.store');
         Route::delete('/leave-requests/{leaveRequest}', [EmployeeLeaveRequestController::class, 'destroy'])->name('leave-requests.destroy');
     });
+
+    // Employee Working Hours Summary
+    Route::get('/working-hours', [EmployeeWorkingHourController::class, 'index'])->middleware('permission:view-attendance')->name('employee.working-hours.index');
 });
 
 Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(function () {
@@ -108,6 +113,7 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
 
     // Attendance Monitoring Logs (Admin)
     Route::get('/attendance-logs', [AttendanceLogController::class, 'index'])->middleware('permission:manage-attendance')->name('attendance-logs.index');
+    Route::get('/working-hours', [AdminWorkingHourController::class, 'index'])->middleware('permission:manage-attendance')->name('working-hours.index');
 
     // Leave Request Management (HRD)
     Route::middleware('permission:approve-leaves')->group(function () {

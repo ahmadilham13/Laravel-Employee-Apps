@@ -87,6 +87,7 @@ class ContractTest extends TestCase
             'checkin_start' => '09:00',
             'checkin_end' => '09:30',
             'checkout_time' => '18:00',
+            'working_hours_per_day' => 480,
         ]);
 
         $response->assertRedirect(route('admin.contracts.index'));
@@ -98,6 +99,7 @@ class ContractTest extends TestCase
             'checkin_start' => '09:00:00',
             'checkin_end' => '09:30:00',
             'checkout_time' => '18:00:00',
+            'working_hours_per_day' => 480,
         ]);
     }
 
@@ -128,8 +130,9 @@ class ContractTest extends TestCase
             'name' => 'Updated Contract Name',
             'work_type' => 'WFH',
             'checkin_start' => '08:30',
-            'checkin_end' => '08:45',
+            'checkin_end' => '09:00',
             'checkout_time' => '17:30',
+            'working_hours_per_day' => 480,
         ]);
 
         $response->assertRedirect(route('admin.contracts.index'));
@@ -140,8 +143,9 @@ class ContractTest extends TestCase
             'name' => 'Updated Contract Name',
             'work_type' => 'WFH',
             'checkin_start' => '08:30:00',
-            'checkin_end' => '08:45:00',
+            'checkin_end' => '09:00:00',
             'checkout_time' => '17:30:00',
+            'working_hours_per_day' => 480,
         ]);
     }
 
