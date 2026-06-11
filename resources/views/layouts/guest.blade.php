@@ -10,10 +10,6 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="{{ asset('assets/css/tailwind.output.css') }}" />
-    <script
-      src="https://cdn.jsdelivr.net/npm/alpinejs@2.8.2/dist/alpine.min.js"
-      defer
-    ></script>
     <script src="{{ asset('assets/js/init-alpine.js') }}"></script>
   </head>
   <body>

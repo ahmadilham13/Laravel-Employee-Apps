@@ -85,7 +85,55 @@ Tulis komentar block tepat di atas method controller Anda:
 
 ---
 
-## 4. Catatan Masa Depan (Developer Log)
+## 4. Penggunaan & Pembuatan Livewire (v4)
+Aplikasi ini mendukung **Livewire v4** untuk membangun antarmuka web interaktif secara dinamis tanpa page reload.
+
+### Opsi Pembuatan Komponen
+Terdapat beberapa format komponen yang didukung:
+
+#### Opsi A: Single-File Component (SFC) - *Default & Direkomendasikan*
+Mempunyai ikon `⚡` otomatis di depan nama file, menyatukan class PHP dan view HTML di satu file.
+* **Perintah**:
+  ```bash
+  php artisan make:livewire nama-komponen
+  ```
+* **Lokasi file**: `resources/views/components/⚡nama-komponen.blade.php`
+
+#### Opsi B: Class-based Component - *Tradisional / Terpisah*
+Format yang memisahkan class logic PHP dan template HTML di folder terpisah tanpa ada ikon `⚡`.
+* **Perintah**:
+  ```bash
+  php artisan make:livewire NamaKomponen --class
+  ```
+* **Lokasi file**:
+  * Class PHP: `app/Livewire/NamaKomponen.php`
+  * View Blade: `resources/views/livewire/nama-komponen.blade.php`
+
+#### Opsi C: Multi-File Component (MFC)
+Memisahkan PHP dan HTML tapi tetap berada dalam folder komponen yang sama di bawah folder components.
+* **Perintah**:
+  ```bash
+  php artisan make:livewire nama-komponen --mfc
+  ```
+* **Lokasi file**:
+  * Class PHP: `resources/views/components/⚡nama-komponen/nama-komponen.php`
+  * View Blade: `resources/views/components/⚡nama-komponen/nama-komponen.blade.php`
+
+### Cara Memanggil Komponen Livewire di View Lain
+Semua opsi di atas dipanggil menggunakan nama komponen standar tanpa menyertakan ikon `⚡`:
+```html
+<livewire:nama-komponen />
+```
+
+### Catatan Penting untuk Pengembangan:
+* **Hindari double-load AlpineJS**: Jangan memuat CDN AlpineJS secara terpisah di file layout (`layouts/app.blade.php` atau `guest.blade.php`) karena Livewire v4 sudah membundel dan mengaktifkan AlpineJS secara default.
+* **Integrasi dengan Leaflet Map / DOM Third Party**: Gunakan direktif `wire:ignore` pada elemen pembungkus (seperti div peta Leaflet) agar Livewire tidak merusak rendering JavaScript pihak ketiga saat terjadi pembaruan DOM secara reaktif.
+* **Passing $wire ke AlpineJS**: Jika menggunakan AlpineJS `x-data` di dalam component, oper parameter `$wire` ke dalam fungsi agar script eksternal bisa memanggil fungsi Livewire (misal: `x-data="attendancePanel($wire)"`).
+
+---
+
+## 5. Catatan Masa Depan (Developer Log)
 *(Gunakan bagian ini untuk mencatat perubahan arsitektur penting, penemuan bug, atau keputusan desain di kemudian hari)*
 
 * **11 Juni 2026**: Mengubah permission endpoint API `/api/v1/attendance/logs` dari `manage-attendance` menjadi `view-attendance` agar karyawan biasa (`employee`) dapat melihat riwayat absensi pribadinya sendiri via API Mobile.
+* **11 Juni 2026**: Menginstal Livewire v4 dan merestrukturisasi form check-in/check-out absensi di web agar berjalan reaktif menggunakan format Single-File Component (SFC) `⚡attendance-panel`. Menyederhanakan layout dengan menghapus duplicate CDN AlpineJS v2.8.2.

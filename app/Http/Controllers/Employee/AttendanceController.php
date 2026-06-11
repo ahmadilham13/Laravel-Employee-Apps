@@ -25,13 +25,7 @@ class AttendanceController extends Controller
      */
     public function index(): View
     {
-        $user = auth()->user();
-        $contract = $user->contract;
-        $todayAttendance = $this->attendanceService->getTodayRecord($user->id);
-        $logs = $this->attendanceService->getUserLogs($user->id, 10);
-        $officeSettings = $this->settingService->getOfficeSettings();
-
-        return view('employee.attendances.index', compact('user', 'contract', 'todayAttendance', 'logs', 'officeSettings'));
+        return view('employee.attendances.index');
     }
 
     /**
