@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\LoginController;
 use App\Http\Controllers\Api\V1\UserAttendanceController;
+use App\Http\Controllers\Api\V1\UserLeaveRequestController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -27,5 +28,9 @@ Route::prefix('v1')->group(function () {
         Route::post('/attendance/checkin', [UserAttendanceController::class, 'checkin'])->middleware('permission:view-attendance');
         Route::post('/attendance/checkout', [UserAttendanceController::class, 'checkout'])->middleware('permission:view-attendance');
         Route::get('/attendance/logs', [UserAttendanceController::class, 'logs'])->middleware('permission:view-attendance');
+
+        Route::get('/leave-requests', [UserLeaveRequestController::class, 'index'])->middleware('permission:request-leaves');
+        Route::post('/leave-requests', [UserLeaveRequestController::class, 'store'])->middleware('permission:request-leaves');
+        Route::post('/leave-requests/{leaveRequest}/cancel', [UserLeaveRequestController::class, 'cancel'])->middleware('permission:request-leaves');
     });
 });
