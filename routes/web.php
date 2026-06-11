@@ -2,12 +2,15 @@
 
 use App\Http\Controllers\Admin\AttendanceLogController;
 use App\Http\Controllers\Admin\ContractController;
+use App\Http\Controllers\Admin\LeaveRequestController as AdminLeaveRequestController;
 use App\Http\Controllers\Admin\PermissionController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Employee\AttendanceController as EmployeeAttendanceController;
+use App\Http\Controllers\Employee\LeaveRequestController as EmployeeLeaveRequestController;
 use App\Http\Controllers\ProfileController;
+use App\Services\LeaveRequestService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -19,7 +22,7 @@ Route::get('/dashboard', function (Request $request) {
     $user = auth()->user();
     $calendarData = null;
 
-    if ($user->contract_id && $user->attendances()->exists()) {
+    if ($user->contract_id || $user->attendances()->exists()) {
         $monthInput = $request->input('month', now()->format('Y-m'));
         try {
             $parsedDate = Carbon::createFromFormat('Y-m', $monthInput);
@@ -36,12 +39,16 @@ Route::get('/dashboard', function (Request $request) {
             ->whereMonth('date', $month)
             ->get();
 
+        $leaves = app(LeaveRequestService::class)
+            ->getApprovedLeavesForUserInMonth($user->id, $year, $month);
+
         $calendarData = [
             'monthInput' => $monthInput,
             'year' => $year,
             'month' => $month,
             'daysInMonth' => $parsedDate->daysInMonth,
             'attendances' => $attendances,
+            'leaves' => $leaves,
         ];
     }
 
@@ -57,6 +64,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/attendance', [EmployeeAttendanceController::class, 'index'])->middleware('permission:view-attendance')->name('attendance.index');
     Route::post('/attendance/checkin', [EmployeeAttendanceController::class, 'checkin'])->middleware('permission:view-attendance')->name('attendance.checkin');
     Route::post('/attendance/checkout', [EmployeeAttendanceController::class, 'checkout'])->middleware('permission:view-attendance')->name('attendance.checkout');
+
+    // Employee Leave Requests
+    Route::middleware('permission:request-leaves')->group(function () {
+        Route::get('/leave-requests', [EmployeeLeaveRequestController::class, 'index'])->name('leave-requests.index');
+        Route::get('/leave-requests/create', [EmployeeLeaveRequestController::class, 'create'])->name('leave-requests.create');
+        Route::post('/leave-requests', [EmployeeLeaveRequestController::class, 'store'])->name('leave-requests.store');
+        Route::delete('/leave-requests/{leaveRequest}', [EmployeeLeaveRequestController::class, 'destroy'])->name('leave-requests.destroy');
+    });
 });
 
 Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(function () {
@@ -95,6 +110,13 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
 
     // Attendance Monitoring Logs (Admin)
     Route::get('/attendance-logs', [AttendanceLogController::class, 'index'])->middleware('permission:manage-attendance')->name('attendance-logs.index');
+
+    // Leave Request Management (HRD)
+    Route::middleware('permission:approve-leaves')->group(function () {
+        Route::get('/leave-requests', [AdminLeaveRequestController::class, 'index'])->name('leave-requests.index');
+        Route::post('/leave-requests/{leaveRequest}/approve', [AdminLeaveRequestController::class, 'approve'])->name('leave-requests.approve');
+        Route::post('/leave-requests/{leaveRequest}/reject', [AdminLeaveRequestController::class, 'reject'])->name('leave-requests.reject');
+    });
 });
 
 require __DIR__.'/auth.php';

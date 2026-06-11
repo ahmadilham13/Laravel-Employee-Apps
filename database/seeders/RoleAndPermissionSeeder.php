@@ -51,6 +51,10 @@ class RoleAndPermissionSeeder extends Seeder
 
             // Setting management
             'manage-settings',
+
+            // Leave management
+            'request-leaves',
+            'approve-leaves',
         ];
 
         // Create permissions
@@ -67,6 +71,7 @@ class RoleAndPermissionSeeder extends Seeder
         $employeeRole = Role::firstOrCreate(['name' => 'employee', 'guard_name' => 'web']);
         $employeeRole->syncPermissions([
             'view-attendance',
+            'request-leaves',
         ]);
 
         // Manager Role
@@ -75,6 +80,17 @@ class RoleAndPermissionSeeder extends Seeder
             'view-users',
             'view-attendance',
             'manage-attendance',
+            'approve-leaves',
+        ]);
+
+        // HRD Role
+        $hrdRole = Role::firstOrCreate(['name' => 'hrd', 'guard_name' => 'web']);
+        $hrdRole->syncPermissions([
+            'view-users',
+            'view-contracts',
+            'view-attendance',
+            'manage-attendance',
+            'approve-leaves',
         ]);
 
         // Admin Role

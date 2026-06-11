@@ -25,6 +25,12 @@ class AttendanceService
             throw new Exception('You do not have an active work contract assigned. Please contact the administrator.');
         }
 
+        // Check if user is on approved leave today
+        $leaveService = app(LeaveRequestService::class);
+        if ($leaveService->isUserOnLeave($user->id, now()->toDateString())) {
+            throw new Exception('Check-in failed. Anda sedang dalam masa cuti yang disetujui.');
+        }
+
         // Check if already checked in today
         $existing = $this->attendanceRepository->findTodayForUser($user->id);
         if ($existing) {

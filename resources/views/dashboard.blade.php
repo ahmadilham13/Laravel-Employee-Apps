@@ -234,6 +234,7 @@
             $month = $calendarData['month'];
             $daysInMonth = $calendarData['daysInMonth'];
             $attendances = $calendarData['attendances'];
+            $leaves = $calendarData['leaves'];
             
             $attendancesByDay = [];
             foreach ($attendances as $att) {
@@ -272,8 +273,20 @@
                     
                     $logObj = $attendancesByDay[$d] ?? null;
                     
+                    $isOnLeave = false;
+                    foreach($leaves as $leave) {
+                        $start = \Carbon\Carbon::parse($leave->start_date)->startOfDay();
+                        $end = \Carbon\Carbon::parse($leave->end_date)->endOfDay();
+                        if($dateObj->between($start, $end)) {
+                            $isOnLeave = true;
+                            break;
+                        }
+                    }
+                    
                     $cellClass = 'border';
-                    if ($logObj) {
+                    if ($isOnLeave) {
+                        $cellClass = 'bg-blue-50/60 dark:bg-blue-950/20 border-blue-200 dark:border-blue-800/60 text-blue-700 dark:text-blue-300';
+                    } elseif ($logObj) {
                         $isLate = ($logObj->checkin_status === 'late');
                         $isEarly = ($logObj->checkout_status === 'early_leaving');
                         if ($isLate || $isEarly) {
@@ -309,7 +322,9 @@
                         @endif
                         
                         <!-- Status indicator icon -->
-                        @if($logObj)
+                        @if($isOnLeave)
+                            <span class="text-[10px] md:text-xs text-blue-600 dark:text-blue-400" title="Cuti">★</span>
+                        @elseif($logObj)
                             @if($logObj->checkin_status === 'late' || $logObj->checkout_status === 'early_leaving')
                                 <span class="text-[10px] md:text-xs text-yellow-600 dark:text-yellow-400" title="{{ $logObj->checkin_status === 'late' ? 'Terlambat Masuk' : 'Pulang Cepat' }}">⚠</span>
                             @else
@@ -321,7 +336,11 @@
                     </div>
 
                     <!-- Attendance time summary -->
-                    @if($logObj)
+                    @if($isOnLeave)
+                        <div class="text-[9px] md:text-[10px] mt-1 border-t border-blue-200/50 dark:border-blue-700/50 pt-1 text-center font-semibold tracking-wide uppercase">
+                            Cuti
+                        </div>
+                    @elseif($logObj)
                         <div class="text-[9px] md:text-[10px] mt-1 space-y-0.5 border-t border-purple-100/10 pt-1">
                             <div class="flex justify-between items-center text-gray-650 dark:text-gray-350">
                                 <span>Masuk:</span>
@@ -377,6 +396,10 @@
             <div class="flex items-center gap-1.5">
                 <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>
                 <span>Mangkir / Tanpa Absen</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
+                <span>Cuti (Approved Leave)</span>
             </div>
             <div class="flex items-center gap-1.5">
                 <span class="w-2.5 h-2.5 rounded-full bg-gray-300 dark:bg-gray-650"></span>

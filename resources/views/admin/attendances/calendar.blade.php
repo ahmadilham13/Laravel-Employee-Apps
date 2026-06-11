@@ -59,6 +59,7 @@
                         @endfor
                         <th class="px-2 py-3 text-center text-green-600 dark:text-green-400 border-l dark:border-gray-750" title="Present (Ontime / Late)">P</th>
                         <th class="px-2 py-3 text-center text-yellow-600 dark:text-yellow-400 border-l dark:border-gray-750" title="Late Check-In">L</th>
+                        <th class="px-2 py-3 text-center text-blue-600 dark:text-blue-400 border-l dark:border-gray-750" title="Leave (Cuti)">C</th>
                         <th class="px-2 py-3 text-center text-red-600 dark:text-red-400 border-l dark:border-gray-750" title="Absent">A</th>
                     </tr>
                 </thead>
@@ -67,12 +68,15 @@
                         @php
                             $presentCount = 0;
                             $lateCount = 0;
+                            $leaveCount = 0;
                             $absentCount = 0;
                             
                             $logsByDay = [];
                             foreach ($employee->attendances as $att) {
                                 $logsByDay[$att->date->day] = $att;
                             }
+                            
+                            $leaves = $employee->leaveRequests;
                         @endphp
                         <tr class="text-gray-700 dark:text-gray-400 hover:bg-gray-50/50 dark:hover:bg-gray-700/30">
                             <!-- Sticky Employee Column -->
@@ -105,9 +109,24 @@
                                     }
                                     
                                     $logObj = $logsByDay[$d] ?? null;
+                                    
+                                    $isOnLeave = false;
+                                    foreach($leaves as $leave) {
+                                        $start = \Carbon\Carbon::parse($leave->start_date)->startOfDay();
+                                        $end = \Carbon\Carbon::parse($leave->end_date)->endOfDay();
+                                        if($dateObj->between($start, $end)) {
+                                            $isOnLeave = true;
+                                            break;
+                                        }
+                                    }
                                 @endphp
                                 <td class="px-0.5 py-3 text-center border-l dark:border-gray-750">
-                                    @if($logObj)
+                                    @if($isOnLeave)
+                                        @php $leaveCount++; @endphp
+                                        <span class="inline-flex items-center justify-center w-6 h-6 text-xs font-bold bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 rounded-full cursor-help" title="Cuti (Approved Leave)">
+                                            C
+                                        </span>
+                                    @elseif($logObj)
                                         @php
                                             $presentCount++;
                                             $isLate = ($logObj->checkin_status === 'late');
@@ -152,6 +171,7 @@
                             <!-- Totals columns -->
                             <td class="px-2 py-3 text-center text-sm font-bold text-green-600 dark:text-green-400 border-l dark:border-gray-750">{{ $presentCount }}</td>
                             <td class="px-2 py-3 text-center text-sm font-bold text-yellow-600 dark:text-yellow-400 border-l dark:border-gray-750">{{ $lateCount }}</td>
+                            <td class="px-2 py-3 text-center text-sm font-bold text-blue-600 dark:text-blue-400 border-l dark:border-gray-750">{{ $leaveCount }}</td>
                             <td class="px-2 py-3 text-center text-sm font-bold text-red-600 dark:text-red-400 border-l dark:border-gray-750">{{ $absentCount }}</td>
                         </tr>
                     @empty
@@ -184,6 +204,10 @@
             <div class="flex items-center gap-2">
                 <span class="inline-flex items-center justify-center w-6 h-6 font-bold bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 rounded-full">A</span>
                 <span>Absent (Workday)</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="inline-flex items-center justify-center w-6 h-6 font-bold bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 rounded-full">C</span>
+                <span>Leave (Cuti)</span>
             </div>
             <div class="flex items-center gap-2">
                 <span class="inline-flex items-center justify-center w-6 h-6 font-semibold bg-gray-100 dark:bg-gray-700 text-gray-400 dark:text-gray-500 rounded-full">W</span>

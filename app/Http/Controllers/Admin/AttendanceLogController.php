@@ -43,6 +43,12 @@ class AttendanceLogController extends Controller
                 ->whereHas('attendances')
                 ->with(['contract', 'attendances' => function ($query) use ($year, $month) {
                     $query->whereYear('date', $year)->whereMonth('date', $month);
+                }, 'leaveRequests' => function ($query) use ($year, $month) {
+                    $query->where('status', 'approved')
+                        ->where(function ($q) use ($year, $month) {
+                            $q->whereYear('start_date', $year)->whereMonth('start_date', $month)
+                              ->orWhereYear('end_date', $year)->whereMonth('end_date', $month);
+                        });
                 }])
                 ->orderBy('name', 'asc')
                 ->get();
