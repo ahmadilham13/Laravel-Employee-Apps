@@ -1,7 +1,9 @@
 @inject('attendanceService', 'App\Services\AttendanceService')
+@inject('leaveService', 'App\Services\LeaveRequestService')
 @php
     $user = Auth::user();
     $todayAttendance = $attendanceService->getTodayRecord($user->id);
+    $isOnLeaveToday = $leaveService->isUserOnLeave($user->id, now()->format('Y-m-d'));
     $contract = $user->contract;
 @endphp
 
@@ -141,8 +143,12 @@
                 </span>
               </div>
             </div>
+          @elseif($isOnLeaveToday)
+            <p class="text-sm font-semibold text-blue-500 dark:text-blue-400">
+              {{ __('Cuti (Approved)') }}
+            </p>
           @else
-            <p class="text-sm font-semibold text-red-500">
+            <p class="text-sm font-semibold text-red-500 dark:text-red-400">
               {{ __('Belum Check-In') }}
             </p>
           @endif
