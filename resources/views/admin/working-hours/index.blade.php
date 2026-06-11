@@ -23,9 +23,17 @@
             <h3 class="text-lg font-semibold text-gray-700 dark:text-gray-200">
                 {{ __('Monthly Recaps') }}
             </h3>
-            <form method="GET" action="{{ route('admin.working-hours.index') }}" class="flex items-center gap-2">
-                <input type="month" name="month" value="{{ $month }}" class="block w-full text-sm dark:border-gray-600 dark:bg-gray-700 focus:border-purple-400 focus:outline-none focus:shadow-outline-purple dark:text-gray-300 dark:focus:shadow-outline-gray rounded-md form-input" onchange="this.form.submit()">
-            </form>
+            <div class="flex items-center gap-3">
+                <form method="GET" action="{{ route('admin.working-hours.index') }}" class="flex items-center gap-2">
+                    <input type="month" name="month" value="{{ $month }}" class="block w-full text-sm dark:border-gray-600 dark:bg-gray-700 focus:border-purple-400 focus:outline-none focus:shadow-outline-purple dark:text-gray-300 dark:focus:shadow-outline-gray rounded-md form-input" onchange="this.form.submit()">
+                </form>
+                <a href="{{ route('admin.working-hours.export', ['month' => $month]) }}" class="px-4 py-2 text-sm font-medium leading-5 text-white transition-colors duration-150 bg-green-600 border border-transparent rounded-lg active:bg-green-600 hover:bg-green-700 focus:outline-none focus:shadow-outline-green flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-3 3m0 0l-3-3m3 3V4"></path>
+                    </svg>
+                    Export to CSV
+                </a>
+            </div>
         </div>
 
         <!-- Table -->
