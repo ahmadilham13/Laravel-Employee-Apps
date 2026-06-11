@@ -11,6 +11,7 @@
     />
     <link rel="stylesheet" href="{{ asset('assets/css/tailwind.output.css') }}" />
     <script src="{{ asset('assets/js/init-alpine.js') }}"></script>
+    @livewireStyles
   </head>
   <body>
     <div
@@ -699,5 +700,6 @@
         </main>
       </div>
     </div>
+    @livewireScripts
   </body>
 </html>

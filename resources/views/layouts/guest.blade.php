@@ -11,10 +11,12 @@
     />
     <link rel="stylesheet" href="{{ asset('assets/css/tailwind.output.css') }}" />
     <script src="{{ asset('assets/js/init-alpine.js') }}"></script>
+    @livewireStyles
   </head>
   <body>
     <div class="flex items-center min-h-screen p-6 bg-gray-50 dark:bg-gray-900">
         {{ $slot }}
     </div>
+    @livewireScripts
   </body>
 </html>

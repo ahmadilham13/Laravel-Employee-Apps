@@ -137,3 +137,4 @@ Semua opsi di atas dipanggil menggunakan nama komponen standar tanpa menyertakan
 
 * **11 Juni 2026**: Mengubah permission endpoint API `/api/v1/attendance/logs` dari `manage-attendance` menjadi `view-attendance` agar karyawan biasa (`employee`) dapat melihat riwayat absensi pribadinya sendiri via API Mobile.
 * **11 Juni 2026**: Menginstal Livewire v4 dan merestrukturisasi form check-in/check-out absensi di web agar berjalan reaktif menggunakan format Single-File Component (SFC) `⚡attendance-panel`. Menyederhanakan layout dengan menghapus duplicate CDN AlpineJS v2.8.2.
+* **11 Juni 2026**: Menambahkan direktif `@livewireStyles` dan `@livewireScripts` di berkas layout utama (`app.blade.php` dan `guest.blade.php`). Hal ini penting agar Livewire memuat AlpineJS secara global di setiap halaman (termasuk halaman tanpa komponen Livewire), sehingga fitur dark mode dan UI states lainnya tetap berjalan normal di seluruh aplikasi.
