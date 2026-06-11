@@ -19,6 +19,9 @@ class UserLeaveRequestTest extends TestCase
         parent::setUp();
 
         $this->user = User::factory()->create();
+        
+        $permission = \Spatie\Permission\Models\Permission::firstOrCreate(['name' => 'request-leaves']);
+        $this->user->givePermissionTo($permission);
     }
 
     public function test_user_can_get_their_leave_requests()

@@ -14,9 +14,7 @@ use App\Services\LeaveRequestService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::redirect('/', '/dashboard');
 
 Route::get('/dashboard', function (Request $request) {
     $user = auth()->user();

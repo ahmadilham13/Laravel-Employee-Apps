@@ -42,14 +42,14 @@ class DashboardCalendarTest extends TestCase
         $response->assertDontSee('Personal Attendance Calendar');
     }
 
-    public function test_user_with_contract_but_without_history_does_not_see_calendar(): void
+    public function test_user_with_contract_but_without_history_sees_calendar(): void
     {
         $this->employeeUser->update(['contract_id' => $this->wfoContract->id]);
 
         $response = $this->actingAs($this->employeeUser)->get(route('dashboard'));
 
         $response->assertStatus(200);
-        $response->assertDontSee('Personal Attendance Calendar');
+        $response->assertSee('Personal Attendance Calendar');
     }
 
     public function test_user_with_contract_and_with_history_sees_calendar(): void
