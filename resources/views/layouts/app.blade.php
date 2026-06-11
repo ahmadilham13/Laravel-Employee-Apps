@@ -9,7 +9,7 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="{{ asset('assets/css/tailwind.output.css') }}" />
+    @vite(['resources/css/app.css'])
     <script src="{{ asset('assets/js/init-alpine.js') }}"></script>
     @livewireStyles
   </head>
@@ -30,8 +30,7 @@
             {{ config('app.name', 'Laravel') }}
           </a>
           
-          <!-- Navigation Menu -->
-          <ul class="mt-6">
+          <ul class="space-y-1 mt-6">
             <li class="relative px-6 py-3">
               @if(request()->routeIs('dashboard'))
                 <span
@@ -60,74 +59,7 @@
                 <span class="ml-4">Dashboard</span>
               </a>
             </li>
-          </ul>
 
-          <ul>
-            <!-- Users Menu (Authorized) -->
-            @can('view-users')
-              <li class="relative px-6 py-3">
-                @if(request()->routeIs('admin.users.*'))
-                  <span
-                    class="absolute inset-y-0 left-0 w-1 bg-purple-600 rounded-tr-lg rounded-br-lg"
-                    aria-hidden="true"
-                  ></span>
-                @endif
-                <a
-                  class="inline-flex items-center w-full text-sm font-semibold transition-colors duration-150 hover:text-gray-800 dark:hover:text-gray-200 {{ request()->routeIs('admin.users.*') ? 'text-gray-800 dark:text-gray-100' : '' }}"
-                  href="{{ route('admin.users.index') }}"
-                >
-                  <svg
-                    class="w-5 h-5"
-                    aria-hidden="true"
-                    fill="none"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
-                    ></path>
-                  </svg>
-                  <span class="ml-4">Employees</span>
-                </a>
-              </li>
-            @endcan
-
-            <!-- Roles Menu (Authorized) -->
-            @can('view-roles')
-              <li class="relative px-6 py-3">
-                @if(request()->routeIs('admin.roles.*'))
-                  <span
-                    class="absolute inset-y-0 left-0 w-1 bg-purple-600 rounded-tr-lg rounded-br-lg"
-                    aria-hidden="true"
-                  ></span>
-                @endif
-                <a
-                  class="inline-flex items-center w-full text-sm font-semibold transition-colors duration-150 hover:text-gray-800 dark:hover:text-gray-200 {{ request()->routeIs('admin.roles.*') ? 'text-gray-800 dark:text-gray-100' : '' }}"
-                  href="{{ route('admin.roles.index') }}"
-                >
-                  <svg
-                    class="w-5 h-5"
-                    aria-hidden="true"
-                    fill="none"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
-                    ></path>
-                  </svg>
-                  <span class="ml-4">Roles</span>
-                </a>
-              </li>
-            @endcan
-
-            <!-- Employee My Attendance Menu -->
             @can('view-attendance')
               <li class="relative px-6 py-3">
                 @if(request()->routeIs('attendance.*'))
@@ -159,102 +91,213 @@
               </li>
             @endcan
 
-            <!-- Admin Contracts Menu -->
-            @can('view-contracts')
-              <li class="relative px-6 py-3">
-                @if(request()->routeIs('admin.contracts.*'))
-                  <span
-                    class="absolute inset-y-0 left-0 w-1 bg-purple-600 rounded-tr-lg rounded-br-lg"
-                    aria-hidden="true"
-                  ></span>
-                @endif
-                <a
-                  class="inline-flex items-center w-full text-sm font-semibold transition-colors duration-150 hover:text-gray-800 dark:hover:text-gray-200 {{ request()->routeIs('admin.contracts.*') ? 'text-gray-800 dark:text-gray-100' : '' }}"
-                  href="{{ route('admin.contracts.index') }}"
+            <!-- Staff Administration Dropdown -->
+            @canany(['view-users', 'view-contracts', 'manage-attendance'])
+              <li class="relative px-6 py-3" x-data="{ isStaffOpen: {{ request()->routeIs('admin.users.*') || request()->routeIs('admin.contracts.*') || request()->routeIs('admin.attendance-logs.*') ? 'true' : 'false' }} }">
+                <button
+                  class="inline-flex items-center justify-between w-full text-sm font-semibold transition-colors duration-150 hover:text-gray-800 dark:hover:text-gray-200 {{ request()->routeIs('admin.users.*') || request()->routeIs('admin.contracts.*') || request()->routeIs('admin.attendance-logs.*') ? 'text-gray-800 dark:text-gray-100' : '' }}"
+                  @click="isStaffOpen = !isStaffOpen"
+                  aria-haspopup="true"
                 >
+                  <span class="inline-flex items-center">
+                    <svg
+                      class="w-5 h-5"
+                      aria-hidden="true"
+                      fill="none"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
+                      ></path>
+                    </svg>
+                    <span class="ml-4">Staff Administration</span>
+                  </span>
                   <svg
-                    class="w-5 h-5"
+                    class="w-4 h-4 transition-transform duration-200"
+                    :class="{ 'rotate-180': isStaffOpen }"
                     aria-hidden="true"
-                    fill="none"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
+                    fill="currentColor"
+                    viewBox="0 0 20 20"
                   >
                     <path
-                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                      fill-rule="evenodd"
+                      d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                      clip-rule="evenodd"
                     ></path>
                   </svg>
-                  <span class="ml-4">Contracts</span>
-                </a>
-              </li>
-            @endcan
+                </button>
+                <ul
+                  x-show="isStaffOpen"
+                  x-transition:enter="transition-all ease-in-out duration-300"
+                  x-transition:enter-start="opacity-0 max-h-0"
+                  x-transition:enter-end="opacity-100 max-h-xl"
+                  x-transition:leave="transition-all ease-in-out duration-300"
+                  x-transition:leave-start="opacity-100 max-h-xl"
+                  x-transition:leave-end="opacity-0 max-h-0"
+                  class="p-2 mt-2 space-y-2 overflow-hidden text-sm font-medium text-gray-500 rounded-md shadow-inner bg-gray-50 dark:text-gray-400 dark:bg-gray-900/50"
+                  aria-label="submenu"
+                >
+                  @can('view-users')
+                    <li class="relative px-2 py-1">
+                      @if(request()->routeIs('admin.users.*'))
+                        <span
+                          class="absolute inset-y-0 left-0 w-1 bg-purple-600 rounded-tr-lg rounded-br-lg"
+                          aria-hidden="true"
+                        ></span>
+                      @endif
+                      <a
+                        class="inline-flex items-center w-full text-sm font-semibold transition-colors duration-150 hover:text-gray-800 dark:hover:text-gray-200 {{ request()->routeIs('admin.users.*') ? 'text-gray-800 dark:text-gray-100' : '' }}"
+                        href="{{ route('admin.users.index') }}"
+                      >
+                        <span class="ml-4">Employees</span>
+                      </a>
+                    </li>
+                  @endcan
 
-            <!-- Admin Attendance Logs Menu -->
-            @can('manage-attendance')
-              <li class="relative px-6 py-3">
-                @if(request()->routeIs('admin.attendance-logs.*'))
-                  <span
-                    class="absolute inset-y-0 left-0 w-1 bg-purple-600 rounded-tr-lg rounded-br-lg"
-                    aria-hidden="true"
-                  ></span>
-                @endif
-                <a
-                  class="inline-flex items-center w-full text-sm font-semibold transition-colors duration-150 hover:text-gray-800 dark:hover:text-gray-200 {{ request()->routeIs('admin.attendance-logs.*') ? 'text-gray-800 dark:text-gray-100' : '' }}"
-                  href="{{ route('admin.attendance-logs.index') }}"
-                >
-                  <svg
-                    class="w-5 h-5"
-                    aria-hidden="true"
-                    fill="none"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"
-                    ></path>
-                  </svg>
-                  <span class="ml-4">Attendance Logs</span>
-                </a>
-              </li>
-            @endcan
+                  @can('view-contracts')
+                    <li class="relative px-2 py-1">
+                      @if(request()->routeIs('admin.contracts.*'))
+                        <span
+                          class="absolute inset-y-0 left-0 w-1 bg-purple-600 rounded-tr-lg rounded-br-lg"
+                          aria-hidden="true"
+                        ></span>
+                      @endif
+                      <a
+                        class="inline-flex items-center w-full text-sm font-semibold transition-colors duration-150 hover:text-gray-800 dark:hover:text-gray-200 {{ request()->routeIs('admin.contracts.*') ? 'text-gray-800 dark:text-gray-100' : '' }}"
+                        href="{{ route('admin.contracts.index') }}"
+                      >
+                        <span class="ml-4">Contracts</span>
+                      </a>
+                    </li>
+                  @endcan
 
-            <!-- Admin Office Settings Menu -->
-            @can('manage-settings')
-              <li class="relative px-6 py-3">
-                @if(request()->routeIs('admin.settings.*'))
-                  <span
-                    class="absolute inset-y-0 left-0 w-1 bg-purple-600 rounded-tr-lg rounded-br-lg"
-                    aria-hidden="true"
-                  ></span>
-                @endif
-                <a
-                  class="inline-flex items-center w-full text-sm font-semibold transition-colors duration-150 hover:text-gray-800 dark:hover:text-gray-200 {{ request()->routeIs('admin.settings.*') ? 'text-gray-800 dark:text-gray-100' : '' }}"
-                  href="{{ route('admin.settings.edit') }}"
+                  @can('manage-attendance')
+                    <li class="relative px-2 py-1">
+                      @if(request()->routeIs('admin.attendance-logs.*'))
+                        <span
+                          class="absolute inset-y-0 left-0 w-1 bg-purple-600 rounded-tr-lg rounded-br-lg"
+                          aria-hidden="true"
+                        ></span>
+                      @endif
+                      <a
+                        class="inline-flex items-center w-full text-sm font-semibold transition-colors duration-150 hover:text-gray-800 dark:hover:text-gray-200 {{ request()->routeIs('admin.attendance-logs.*') ? 'text-gray-800 dark:text-gray-100' : '' }}"
+                        href="{{ route('admin.attendance-logs.index') }}"
+                      >
+                        <span class="ml-4">Attendance Logs</span>
+                      </a>
+                    </li>
+                  @endcan
+                </ul>
+              </li>
+            @endcanany
+
+            <!-- System & Security Dropdown -->
+            @canany(['view-roles', 'view-permissions', 'manage-settings'])
+              <li class="relative px-6 py-3" x-data="{ isSecurityOpen: {{ request()->routeIs('admin.roles.*') || request()->routeIs('admin.permissions.*') || request()->routeIs('admin.settings.*') ? 'true' : 'false' }} }">
+                <button
+                  class="inline-flex items-center justify-between w-full text-sm font-semibold transition-colors duration-150 hover:text-gray-800 dark:hover:text-gray-200 {{ request()->routeIs('admin.roles.*') || request()->routeIs('admin.permissions.*') || request()->routeIs('admin.settings.*') ? 'text-gray-800 dark:text-gray-100' : '' }}"
+                  @click="isSecurityOpen = !isSecurityOpen"
+                  aria-haspopup="true"
                 >
+                  <span class="inline-flex items-center">
+                    <svg
+                      class="w-5 h-5"
+                      aria-hidden="true"
+                      fill="none"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+                      ></path>
+                    </svg>
+                    <span class="ml-4">System & Security</span>
+                  </span>
                   <svg
-                    class="w-5 h-5"
+                    class="w-4 h-4 transition-transform duration-200"
+                    :class="{ 'rotate-180': isSecurityOpen }"
                     aria-hidden="true"
-                    fill="none"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
+                    fill="currentColor"
+                    viewBox="0 0 20 20"
                   >
                     <path
-                      d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+                      fill-rule="evenodd"
+                      d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                      clip-rule="evenodd"
                     ></path>
-                    <path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
                   </svg>
-                  <span class="ml-4">Office Settings</span>
-                </a>
+                </button>
+                <ul
+                  x-show="isSecurityOpen"
+                  x-transition:enter="transition-all ease-in-out duration-300"
+                  x-transition:enter-start="opacity-0 max-h-0"
+                  x-transition:enter-end="opacity-100 max-h-xl"
+                  x-transition:leave="transition-all ease-in-out duration-300"
+                  x-transition:leave-start="opacity-100 max-h-xl"
+                  x-transition:leave-end="opacity-0 max-h-0"
+                  class="p-2 mt-2 space-y-2 overflow-hidden text-sm font-medium text-gray-500 rounded-md shadow-inner bg-gray-50 dark:text-gray-400 dark:bg-gray-900/50"
+                  aria-label="submenu"
+                >
+                  @can('view-roles')
+                    <li class="relative px-2 py-1">
+                      @if(request()->routeIs('admin.roles.*'))
+                        <span
+                          class="absolute inset-y-0 left-0 w-1 bg-purple-600 rounded-tr-lg rounded-br-lg"
+                          aria-hidden="true"
+                        ></span>
+                      @endif
+                      <a
+                        class="inline-flex items-center w-full text-sm font-semibold transition-colors duration-150 hover:text-gray-800 dark:hover:text-gray-200 {{ request()->routeIs('admin.roles.*') ? 'text-gray-800 dark:text-gray-100' : '' }}"
+                        href="{{ route('admin.roles.index') }}"
+                      >
+                        <span class="ml-4">Roles</span>
+                      </a>
+                    </li>
+                  @endcan
+
+                  @can('view-permissions')
+                    <li class="relative px-2 py-1">
+                      @if(request()->routeIs('admin.permissions.*'))
+                        <span
+                          class="absolute inset-y-0 left-0 w-1 bg-purple-600 rounded-tr-lg rounded-br-lg"
+                          aria-hidden="true"
+                        ></span>
+                      @endif
+                      <a
+                        class="inline-flex items-center w-full text-sm font-semibold transition-colors duration-150 hover:text-gray-800 dark:hover:text-gray-200 {{ request()->routeIs('admin.permissions.*') ? 'text-gray-800 dark:text-gray-100' : '' }}"
+                        href="{{ route('admin.permissions.index') }}"
+                      >
+                        <span class="ml-4">Permissions</span>
+                      </a>
+                    </li>
+                  @endcan
+
+                  @can('manage-settings')
+                    <li class="relative px-2 py-1">
+                      @if(request()->routeIs('admin.settings.*'))
+                        <span
+                          class="absolute inset-y-0 left-0 w-1 bg-purple-600 rounded-tr-lg rounded-br-lg"
+                          aria-hidden="true"
+                        ></span>
+                      @endif
+                      <a
+                        class="inline-flex items-center w-full text-sm font-semibold transition-colors duration-150 hover:text-gray-800 dark:hover:text-gray-200 {{ request()->routeIs('admin.settings.*') ? 'text-gray-800 dark:text-gray-100' : '' }}"
+                        href="{{ route('admin.settings.edit') }}"
+                      >
+                        <span class="ml-4">Office Settings</span>
+                      </a>
+                    </li>
+                  @endcan
+                </ul>
               </li>
-            @endcan
+            @endcanany
           </ul>
         </div>
       </aside>
@@ -290,7 +333,7 @@
           >
             {{ config('app.name', 'Laravel') }}
           </a>
-          <ul class="mt-6">
+          <ul class="space-y-1 mt-6">
             <li class="relative px-6 py-3">
               @if(request()->routeIs('dashboard'))
                 <span
@@ -319,100 +362,6 @@
                 <span class="ml-4">Dashboard</span>
               </a>
             </li>
-          </ul>
-          <ul>
-            @can('view-users')
-              <li class="relative px-6 py-3">
-                @if(request()->routeIs('admin.users.*'))
-                  <span
-                    class="absolute inset-y-0 left-0 w-1 bg-purple-600 rounded-tr-lg rounded-br-lg"
-                    aria-hidden="true"
-                  ></span>
-                @endif
-                <a
-                  class="inline-flex items-center w-full text-sm font-semibold transition-colors duration-150 hover:text-gray-800 dark:hover:text-gray-200 {{ request()->routeIs('admin.users.*') ? 'text-gray-800 dark:text-gray-100' : '' }}"
-                  href="{{ route('admin.users.index') }}"
-                >
-                  <svg
-                    class="w-5 h-5"
-                    aria-hidden="true"
-                    fill="none"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
-                    ></path>
-                  </svg>
-                  <span class="ml-4">Employees</span>
-                </a>
-              </li>
-            @endcan
-
-            @can('view-roles')
-              <li class="relative px-6 py-3">
-                @if(request()->routeIs('admin.roles.*'))
-                  <span
-                    class="absolute inset-y-0 left-0 w-1 bg-purple-600 rounded-tr-lg rounded-br-lg"
-                    aria-hidden="true"
-                  ></span>
-                @endif
-                <a
-                  class="inline-flex items-center w-full text-sm font-semibold transition-colors duration-150 hover:text-gray-800 dark:hover:text-gray-200 {{ request()->routeIs('admin.roles.*') ? 'text-gray-800 dark:text-gray-100' : '' }}"
-                  href="{{ route('admin.roles.index') }}"
-                >
-                  <svg
-                    class="w-5 h-5"
-                    aria-hidden="true"
-                    fill="none"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
-                    ></path>
-                  </svg>
-                  <span class="ml-4">Roles</span>
-                </a>
-              </li>
-            @endcan
-
-            @can('view-permissions')
-              <li class="relative px-6 py-3">
-                @if(request()->routeIs('admin.permissions.*'))
-                  <span
-                    class="absolute inset-y-0 left-0 w-1 bg-purple-600 rounded-tr-lg rounded-br-lg"
-                    aria-hidden="true"
-                  ></span>
-                @endif
-                <a
-                  class="inline-flex items-center w-full text-sm font-semibold transition-colors duration-150 hover:text-gray-800 dark:hover:text-gray-200 {{ request()->routeIs('admin.permissions.*') ? 'text-gray-800 dark:text-gray-100' : '' }}"
-                  href="{{ route('admin.permissions.index') }}"
-                >
-                  <svg
-                    class="w-5 h-5"
-                    aria-hidden="true"
-                    fill="none"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      d="M15 7a2 2 0 012 2v2a2 2 0 01-2 2H9a2 2 0 01-2-2V9a2 2 0 012-2h6zM15 7V5a2 2 0 00-2-2H9a2 2 0 00-2 2v2h8z"
-                    ></path>
-                  </svg>
-                  <span class="ml-4">Permissions</span>
-                </a>
-              </li>
-            @endcan
 
             <!-- Employee My Attendance Menu -->
             @can('view-attendance')
@@ -446,102 +395,213 @@
               </li>
             @endcan
 
-            <!-- Admin Contracts Menu -->
-            @can('view-contracts')
-              <li class="relative px-6 py-3">
-                @if(request()->routeIs('admin.contracts.*'))
-                  <span
-                    class="absolute inset-y-0 left-0 w-1 bg-purple-600 rounded-tr-lg rounded-br-lg"
-                    aria-hidden="true"
-                  ></span>
-                @endif
-                <a
-                  class="inline-flex items-center w-full text-sm font-semibold transition-colors duration-150 hover:text-gray-800 dark:hover:text-gray-200 {{ request()->routeIs('admin.contracts.*') ? 'text-gray-800 dark:text-gray-100' : '' }}"
-                  href="{{ route('admin.contracts.index') }}"
+            <!-- Staff Administration Dropdown -->
+            @canany(['view-users', 'view-contracts', 'manage-attendance'])
+              <li class="relative px-6 py-3" x-data="{ isStaffOpen: {{ request()->routeIs('admin.users.*') || request()->routeIs('admin.contracts.*') || request()->routeIs('admin.attendance-logs.*') ? 'true' : 'false' }} }">
+                <button
+                  class="inline-flex items-center justify-between w-full text-sm font-semibold transition-colors duration-150 hover:text-gray-800 dark:hover:text-gray-200 {{ request()->routeIs('admin.users.*') || request()->routeIs('admin.contracts.*') || request()->routeIs('admin.attendance-logs.*') ? 'text-gray-800 dark:text-gray-100' : '' }}"
+                  @click="isStaffOpen = !isStaffOpen"
+                  aria-haspopup="true"
                 >
+                  <span class="inline-flex items-center">
+                    <svg
+                      class="w-5 h-5"
+                      aria-hidden="true"
+                      fill="none"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
+                      ></path>
+                    </svg>
+                    <span class="ml-4">Staff Administration</span>
+                  </span>
                   <svg
-                    class="w-5 h-5"
+                    class="w-4 h-4 transition-transform duration-200"
+                    :class="{ 'rotate-180': isStaffOpen }"
                     aria-hidden="true"
-                    fill="none"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
+                    fill="currentColor"
+                    viewBox="0 0 20 20"
                   >
                     <path
-                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                      fill-rule="evenodd"
+                      d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                      clip-rule="evenodd"
                     ></path>
                   </svg>
-                  <span class="ml-4">Contracts</span>
-                </a>
-              </li>
-            @endcan
+                </button>
+                <ul
+                  x-show="isStaffOpen"
+                  x-transition:enter="transition-all ease-in-out duration-300"
+                  x-transition:enter-start="opacity-0 max-h-0"
+                  x-transition:enter-end="opacity-100 max-h-xl"
+                  x-transition:leave="transition-all ease-in-out duration-300"
+                  x-transition:leave-start="opacity-100 max-h-xl"
+                  x-transition:leave-end="opacity-0 max-h-0"
+                  class="p-2 mt-2 space-y-2 overflow-hidden text-sm font-medium text-gray-500 rounded-md shadow-inner bg-gray-50 dark:text-gray-400 dark:bg-gray-900/50"
+                  aria-label="submenu"
+                >
+                  @can('view-users')
+                    <li class="relative px-2 py-1">
+                      @if(request()->routeIs('admin.users.*'))
+                        <span
+                          class="absolute inset-y-0 left-0 w-1 bg-purple-600 rounded-tr-lg rounded-br-lg"
+                          aria-hidden="true"
+                        ></span>
+                      @endif
+                      <a
+                        class="inline-flex items-center w-full text-sm font-semibold transition-colors duration-150 hover:text-gray-800 dark:hover:text-gray-200 {{ request()->routeIs('admin.users.*') ? 'text-gray-800 dark:text-gray-100' : '' }}"
+                        href="{{ route('admin.users.index') }}"
+                      >
+                        <span class="ml-4">Employees</span>
+                      </a>
+                    </li>
+                  @endcan
 
-            <!-- Admin Attendance Logs Menu -->
-            @can('manage-attendance')
-              <li class="relative px-6 py-3">
-                @if(request()->routeIs('admin.attendance-logs.*'))
-                  <span
-                    class="absolute inset-y-0 left-0 w-1 bg-purple-600 rounded-tr-lg rounded-br-lg"
-                    aria-hidden="true"
-                  ></span>
-                @endif
-                <a
-                  class="inline-flex items-center w-full text-sm font-semibold transition-colors duration-150 hover:text-gray-800 dark:hover:text-gray-200 {{ request()->routeIs('admin.attendance-logs.*') ? 'text-gray-800 dark:text-gray-100' : '' }}"
-                  href="{{ route('admin.attendance-logs.index') }}"
-                >
-                  <svg
-                    class="w-5 h-5"
-                    aria-hidden="true"
-                    fill="none"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"
-                    ></path>
-                  </svg>
-                  <span class="ml-4">Attendance Logs</span>
-                </a>
-              </li>
-            @endcan
+                  @can('view-contracts')
+                    <li class="relative px-2 py-1">
+                      @if(request()->routeIs('admin.contracts.*'))
+                        <span
+                          class="absolute inset-y-0 left-0 w-1 bg-purple-600 rounded-tr-lg rounded-br-lg"
+                          aria-hidden="true"
+                        ></span>
+                      @endif
+                      <a
+                        class="inline-flex items-center w-full text-sm font-semibold transition-colors duration-150 hover:text-gray-800 dark:hover:text-gray-200 {{ request()->routeIs('admin.contracts.*') ? 'text-gray-800 dark:text-gray-100' : '' }}"
+                        href="{{ route('admin.contracts.index') }}"
+                      >
+                        <span class="ml-4">Contracts</span>
+                      </a>
+                    </li>
+                  @endcan
 
-            <!-- Admin Office Settings Menu -->
-            @can('manage-settings')
-              <li class="relative px-6 py-3">
-                @if(request()->routeIs('admin.settings.*'))
-                  <span
-                    class="absolute inset-y-0 left-0 w-1 bg-purple-600 rounded-tr-lg rounded-br-lg"
-                    aria-hidden="true"
-                  ></span>
-                @endif
-                <a
-                  class="inline-flex items-center w-full text-sm font-semibold transition-colors duration-150 hover:text-gray-800 dark:hover:text-gray-200 {{ request()->routeIs('admin.settings.*') ? 'text-gray-800 dark:text-gray-100' : '' }}"
-                  href="{{ route('admin.settings.edit') }}"
+                  @can('manage-attendance')
+                    <li class="relative px-2 py-1">
+                      @if(request()->routeIs('admin.attendance-logs.*'))
+                        <span
+                          class="absolute inset-y-0 left-0 w-1 bg-purple-600 rounded-tr-lg rounded-br-lg"
+                          aria-hidden="true"
+                        ></span>
+                      @endif
+                      <a
+                        class="inline-flex items-center w-full text-sm font-semibold transition-colors duration-150 hover:text-gray-800 dark:hover:text-gray-200 {{ request()->routeIs('admin.attendance-logs.*') ? 'text-gray-800 dark:text-gray-100' : '' }}"
+                        href="{{ route('admin.attendance-logs.index') }}"
+                      >
+                        <span class="ml-4">Attendance Logs</span>
+                      </a>
+                    </li>
+                  @endcan
+                </ul>
+              </li>
+            @endcanany
+
+            <!-- System & Security Dropdown -->
+            @canany(['view-roles', 'view-permissions', 'manage-settings'])
+              <li class="relative px-6 py-3" x-data="{ isSecurityOpen: {{ request()->routeIs('admin.roles.*') || request()->routeIs('admin.permissions.*') || request()->routeIs('admin.settings.*') ? 'true' : 'false' }} }">
+                <button
+                  class="inline-flex items-center justify-between w-full text-sm font-semibold transition-colors duration-150 hover:text-gray-800 dark:hover:text-gray-200 {{ request()->routeIs('admin.roles.*') || request()->routeIs('admin.permissions.*') || request()->routeIs('admin.settings.*') ? 'text-gray-800 dark:text-gray-100' : '' }}"
+                  @click="isSecurityOpen = !isSecurityOpen"
+                  aria-haspopup="true"
                 >
+                  <span class="inline-flex items-center">
+                    <svg
+                      class="w-5 h-5"
+                      aria-hidden="true"
+                      fill="none"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+                      ></path>
+                    </svg>
+                    <span class="ml-4">System & Security</span>
+                  </span>
                   <svg
-                    class="w-5 h-5"
+                    class="w-4 h-4 transition-transform duration-200"
+                    :class="{ 'rotate-180': isSecurityOpen }"
                     aria-hidden="true"
-                    fill="none"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
+                    fill="currentColor"
+                    viewBox="0 0 20 20"
                   >
                     <path
-                      d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+                      fill-rule="evenodd"
+                      d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                      clip-rule="evenodd"
                     ></path>
-                    <path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
                   </svg>
-                  <span class="ml-4">Office Settings</span>
-                </a>
+                </button>
+                <ul
+                  x-show="isSecurityOpen"
+                  x-transition:enter="transition-all ease-in-out duration-300"
+                  x-transition:enter-start="opacity-0 max-h-0"
+                  x-transition:enter-end="opacity-100 max-h-xl"
+                  x-transition:leave="transition-all ease-in-out duration-300"
+                  x-transition:leave-start="opacity-100 max-h-xl"
+                  x-transition:leave-end="opacity-0 max-h-0"
+                  class="p-2 mt-2 space-y-2 overflow-hidden text-sm font-medium text-gray-500 rounded-md shadow-inner bg-gray-50 dark:text-gray-400 dark:bg-gray-900/50"
+                  aria-label="submenu"
+                >
+                  @can('view-roles')
+                    <li class="relative px-2 py-1">
+                      @if(request()->routeIs('admin.roles.*'))
+                        <span
+                          class="absolute inset-y-0 left-0 w-1 bg-purple-600 rounded-tr-lg rounded-br-lg"
+                          aria-hidden="true"
+                        ></span>
+                      @endif
+                      <a
+                        class="inline-flex items-center w-full text-sm font-semibold transition-colors duration-150 hover:text-gray-800 dark:hover:text-gray-200 {{ request()->routeIs('admin.roles.*') ? 'text-gray-800 dark:text-gray-100' : '' }}"
+                        href="{{ route('admin.roles.index') }}"
+                      >
+                        <span class="ml-4">Roles</span>
+                      </a>
+                    </li>
+                  @endcan
+
+                  @can('view-permissions')
+                    <li class="relative px-2 py-1">
+                      @if(request()->routeIs('admin.permissions.*'))
+                        <span
+                          class="absolute inset-y-0 left-0 w-1 bg-purple-600 rounded-tr-lg rounded-br-lg"
+                          aria-hidden="true"
+                        ></span>
+                      @endif
+                      <a
+                        class="inline-flex items-center w-full text-sm font-semibold transition-colors duration-150 hover:text-gray-800 dark:hover:text-gray-200 {{ request()->routeIs('admin.permissions.*') ? 'text-gray-800 dark:text-gray-100' : '' }}"
+                        href="{{ route('admin.permissions.index') }}"
+                      >
+                        <span class="ml-4">Permissions</span>
+                      </a>
+                    </li>
+                  @endcan
+
+                  @can('manage-settings')
+                    <li class="relative px-2 py-1">
+                      @if(request()->routeIs('admin.settings.*'))
+                        <span
+                          class="absolute inset-y-0 left-0 w-1 bg-purple-600 rounded-tr-lg rounded-br-lg"
+                          aria-hidden="true"
+                        ></span>
+                      @endif
+                      <a
+                        class="inline-flex items-center w-full text-sm font-semibold transition-colors duration-150 hover:text-gray-800 dark:hover:text-gray-200 {{ request()->routeIs('admin.settings.*') ? 'text-gray-800 dark:text-gray-100' : '' }}"
+                        href="{{ route('admin.settings.edit') }}"
+                      >
+                        <span class="ml-4">Office Settings</span>
+                      </a>
+                    </li>
+                  @endcan
+                </ul>
               </li>
-            @endcan
+            @endcanany
           </ul>
         </div>
       </aside>
@@ -615,7 +675,7 @@
               <li class="relative">
                 <button
                   class="align-middle rounded-full focus:shadow-outline-purple focus:outline-none flex items-center gap-2"
-                  @click="toggleProfileMenu"
+                  @click.stop="toggleProfileMenu"
                   @keydown.escape="closeProfileMenu"
                   aria-label="Account"
                   aria-haspopup="true"

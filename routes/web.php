@@ -8,14 +8,44 @@ use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Employee\AttendanceController as EmployeeAttendanceController;
 use App\Http\Controllers\ProfileController;
-use Illuminate\Support\Facades\Route;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
 
 Route::get('/', function () {
     return view('welcome');
 });
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
+Route::get('/dashboard', function (Request $request) {
+    $user = auth()->user();
+    $calendarData = null;
+
+    if ($user->contract_id && $user->attendances()->exists()) {
+        $monthInput = $request->input('month', now()->format('Y-m'));
+        try {
+            $parsedDate = Carbon::createFromFormat('Y-m', $monthInput);
+        } catch (Exception $e) {
+            $monthInput = now()->format('Y-m');
+            $parsedDate = Carbon::createFromFormat('Y-m', $monthInput);
+        }
+
+        $year = $parsedDate->year;
+        $month = $parsedDate->month;
+
+        $attendances = $user->attendances()
+            ->whereYear('date', $year)
+            ->whereMonth('date', $month)
+            ->get();
+
+        $calendarData = [
+            'monthInput' => $monthInput,
+            'year' => $year,
+            'month' => $month,
+            'daysInMonth' => $parsedDate->daysInMonth,
+            'attendances' => $attendances,
+        ];
+    }
+
+    return view('dashboard', compact('calendarData'));
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {

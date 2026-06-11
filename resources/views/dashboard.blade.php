@@ -206,4 +206,187 @@
       </a>
       @endcan
     </div>
+
+    @if($calendarData)
+    <!-- Personal Attendance Calendar Section -->
+    <div class="p-6 bg-white rounded-lg shadow-md dark:bg-gray-800 border border-gray-150 dark:border-gray-700 mb-8 mt-4">
+        <!-- Calendar Header -->
+        <form method="GET" action="{{ route('dashboard') }}" class="flex flex-col sm:flex-row justify-between items-center gap-4 mb-6">
+            <div>
+                <h3 class="text-lg font-bold text-gray-800 dark:text-gray-200">
+                    {{ __('Personal Attendance Calendar') }}
+                </h3>
+                <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                    {{ __('Track your monthly attendance status and check-in/out times.') }}
+                </p>
+            </div>
+            
+            <div class="flex items-center gap-2">
+                <input type="month" name="month" value="{{ $calendarData['monthInput'] }}" class="text-sm text-black dark:text-gray-300 border border-gray-300 dark:border-gray-650 dark:bg-gray-700 rounded-md focus:border-purple-400 focus:outline-none focus:shadow-outline-purple form-input" />
+                <button type="submit" class="px-4 py-2 text-sm font-medium leading-5 text-white transition-colors duration-150 bg-purple-600 border border-transparent rounded-lg active:bg-purple-600 hover:bg-purple-700 focus:outline-none focus:shadow-outline-purple">
+                    {{ __('Filter') }}
+                </button>
+            </div>
+        </form>
+
+        @php
+            $year = $calendarData['year'];
+            $month = $calendarData['month'];
+            $daysInMonth = $calendarData['daysInMonth'];
+            $attendances = $calendarData['attendances'];
+            
+            $attendancesByDay = [];
+            foreach ($attendances as $att) {
+                $attendancesByDay[$att->date->day] = $att;
+            }
+            
+            $firstDayOfMonth = \Carbon\Carbon::create($year, $month, 1);
+            $startOfWeekday = $firstDayOfMonth->dayOfWeekIso; // 1 = Monday, 7 = Sunday
+        @endphp
+
+        <!-- Calendar Days Header -->
+        <div class="grid grid-cols-7 gap-1 md:gap-2 text-center text-[10px] md:text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+            <div>Sen</div>
+            <div>Sel</div>
+            <div>Rab</div>
+            <div>Kam</div>
+            <div>Jum</div>
+            <div class="text-red-500 dark:text-red-400">Sab</div>
+            <div class="text-red-500 dark:text-red-400">Min</div>
+        </div>
+
+        <!-- Calendar Grid -->
+        <div class="grid grid-cols-7 gap-1 md:gap-2">
+            <!-- Empty offset cells -->
+            @for($i = 1; $i < $startOfWeekday; $i++)
+                <div class="min-h-[60px] md:min-h-[85px] bg-gray-50/25 dark:bg-gray-900/10 rounded-lg border border-dashed border-gray-200 dark:border-gray-800/40"></div>
+            @endfor
+
+            <!-- Active day cells -->
+            @for($d = 1; $d <= $daysInMonth; $d++)
+                @php
+                    $dateObj = \Carbon\Carbon::create($year, $month, $d);
+                    $isWeekend = $dateObj->isWeekend();
+                    $isToday = $dateObj->isToday();
+                    $isFuture = $dateObj->isAfter(now()->startOfDay());
+                    
+                    $logObj = $attendancesByDay[$d] ?? null;
+                    
+                    $cellClass = 'border';
+                    if ($logObj) {
+                        $isLate = ($logObj->checkin_status === 'late');
+                        $isEarly = ($logObj->checkout_status === 'early_leaving');
+                        if ($isLate || $isEarly) {
+                            // Late or Early Out
+                            $cellClass = 'bg-yellow-50/60 dark:bg-yellow-950/20 border-yellow-250 dark:border-yellow-800/60 text-yellow-850 dark:text-yellow-300';
+                        } else {
+                            // Present & On-time
+                            $cellClass = 'bg-green-50/60 dark:bg-green-950/20 border-green-200 dark:border-green-800/60 text-green-700 dark:text-green-300';
+                        }
+                    } else {
+                        if ($isFuture) {
+                            $cellClass = 'bg-gray-50/20 dark:bg-gray-900/5 border-gray-100 dark:border-gray-850/40 text-gray-350 dark:text-gray-650';
+                        } elseif ($isWeekend) {
+                            $cellClass = 'bg-gray-100/70 dark:bg-gray-900/30 border-gray-150 dark:border-gray-800 text-gray-400 dark:text-gray-500';
+                        } else {
+                            // Past weekday without attendance -> Absent
+                            $cellClass = 'bg-red-50/60 dark:bg-red-950/20 border-red-200 dark:border-red-900/60 text-red-700 dark:text-red-300';
+                        }
+                    }
+                @endphp
+                
+                <div class="p-1 md:p-2 min-h-[64px] md:min-h-[85px] rounded-lg transition-colors duration-150 flex flex-col justify-between {{ $cellClass }}">
+                    <!-- Day Number & Today Highlight -->
+                    <div class="flex justify-between items-start">
+                        @if($isToday)
+                            <span class="w-5 h-5 md:w-6 md:h-6 flex items-center justify-center rounded-full bg-purple-600 text-white text-[10px] md:text-xs font-bold" title="Hari ini">
+                                {{ $d }}
+                            </span>
+                        @else
+                            <span class="text-xs md:text-sm font-semibold {{ $isWeekend && !$logObj ? 'text-red-400 dark:text-red-500' : '' }}">
+                                {{ $d }}
+                            </span>
+                        @endif
+                        
+                        <!-- Status indicator icon -->
+                        @if($logObj)
+                            @if($logObj->checkin_status === 'late' || $logObj->checkout_status === 'early_leaving')
+                                <span class="text-[10px] md:text-xs text-yellow-600 dark:text-yellow-400" title="{{ $logObj->checkin_status === 'late' ? 'Terlambat Masuk' : 'Pulang Cepat' }}">⚠</span>
+                            @else
+                                <span class="text-[10px] md:text-xs text-green-600 dark:text-green-400">✓</span>
+                            @endif
+                        @elseif(!$isFuture && !$isWeekend)
+                            <span class="text-[8px] md:text-[10px] text-red-500 uppercase font-bold tracking-wider">A</span>
+                        @endif
+                    </div>
+
+                    <!-- Attendance time summary -->
+                    @if($logObj)
+                        <div class="text-[9px] md:text-[10px] mt-1 space-y-0.5 border-t border-purple-100/10 pt-1">
+                            <div class="flex justify-between items-center text-gray-650 dark:text-gray-350">
+                                <span>Masuk:</span>
+                                <span class="font-bold {{ $logObj->checkin_status === 'late' ? 'text-yellow-600 dark:text-yellow-400' : '' }}">
+                                    {{ \Carbon\Carbon::parse($logObj->checkin_time)->format('H:i') }}
+                                </span>
+                            </div>
+                            <div class="flex justify-between items-center text-gray-650 dark:text-gray-350">
+                                <span>Keluar:</span>
+                                @if($logObj->checkout_time)
+                                    <span class="font-bold {{ $logObj->checkout_status === 'early_leaving' ? 'text-yellow-600 dark:text-yellow-400' : '' }}">
+                                        {{ \Carbon\Carbon::parse($logObj->checkout_time)->format('H:i') }}
+                                    </span>
+                                @else
+                                    <span class="italic text-[8px] text-gray-405">-</span>
+                                @endif
+                            </div>
+                        </div>
+                    @elseif(!$isFuture)
+                        <div class="text-[8px] md:text-[9px] mt-1 opacity-75 font-medium">
+                            @if($isWeekend)
+                                <span class="text-gray-400 dark:text-gray-500 uppercase">Weekend</span>
+                            @else
+                                <span class="text-red-500 uppercase">Absent</span>
+                            @endif
+                        </div>
+                    @else
+                        <div class="text-[8px] md:text-[9px] mt-1 text-gray-400 dark:text-gray-600 text-center">-</div>
+                    @endif
+                </div>
+            @endfor
+
+            <!-- Empty padding cells -->
+            @php
+                $totalCellsSoFar = ($startOfWeekday - 1) + $daysInMonth;
+                $remainingCells = ($totalCellsSoFar % 7 === 0) ? 0 : 7 - ($totalCellsSoFar % 7);
+            @endphp
+            @for($i = 0; $i < $remainingCells; $i++)
+                <div class="min-h-[60px] md:min-h-[85px] bg-gray-50/20 dark:bg-gray-900/5 rounded-lg border border-dashed border-gray-200 dark:border-gray-800/40"></div>
+            @endfor
+        </div>
+
+        <!-- Legend Panel -->
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] md:text-xs mt-6 pt-4 border-t border-gray-150 dark:border-gray-700 text-gray-550 dark:text-gray-400">
+            <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-green-500"></span>
+                <span>Hadir (On-time)</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-yellow-500"></span>
+                <span>Terlambat / Pulang Cepat</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>
+                <span>Mangkir / Tanpa Absen</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-gray-300 dark:bg-gray-650"></span>
+                <span>Akhir Pekan (Weekend)</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <span class="text-gray-400">—</span>
+                <span>Belum Berjalan (Future)</span>
+            </div>
+        </div>
+    </div>
+    @endif
 </x-app-layout>
