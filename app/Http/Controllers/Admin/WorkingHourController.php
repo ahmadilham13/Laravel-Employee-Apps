@@ -105,4 +105,50 @@ class WorkingHourController extends Controller
             'Content-Disposition' => 'attachment; filename="' . $fileName . '"',
         ]);
     }
+
+    /**
+     * Display the detailed working hours for a specific employee.
+     */
+    public function show(Request $request, int $id): View
+    {
+        $user = User::findOrFail($id);
+        
+        $month = $request->query('month', now()->format('Y-m'));
+        $parsedMonth = Carbon::parse($month . '-01');
+
+        $attendances = $user->attendances()
+            ->whereMonth('date', $parsedMonth->month)
+            ->whereYear('date', $parsedMonth->year)
+            ->orderBy('date', 'desc')
+            ->paginate(15)
+            ->withQueryString();
+
+        // Calculate Monthly Summary
+        $monthlySummary = [
+            'total_work_minutes' => $user->attendances()
+                ->whereMonth('date', $parsedMonth->month)
+                ->whereYear('date', $parsedMonth->year)
+                ->sum('work_duration_minutes'),
+            'total_overtime_minutes' => $user->attendances()
+                ->whereMonth('date', $parsedMonth->month)
+                ->whereYear('date', $parsedMonth->year)
+                ->sum('overtime_minutes'),
+            'total_deficit_minutes' => $user->attendances()
+                ->whereMonth('date', $parsedMonth->month)
+                ->whereYear('date', $parsedMonth->year)
+                ->sum('deficit_minutes'),
+        ];
+
+        // Calculate Weekly Summary (current week of the selected month, or just the current week)
+        $startOfWeek = Carbon::now()->startOfWeek();
+        $endOfWeek = Carbon::now()->endOfWeek();
+
+        $weeklySummary = [
+            'total_work_minutes' => $user->attendances()
+                ->whereBetween('date', [$startOfWeek, $endOfWeek])
+                ->sum('work_duration_minutes'),
+        ];
+
+        return view('admin.working-hours.show', compact('user', 'month', 'attendances', 'monthlySummary', 'weeklySummary'));
+    }
 }

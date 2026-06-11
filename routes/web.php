@@ -115,6 +115,7 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     Route::get('/attendance-logs', [AttendanceLogController::class, 'index'])->middleware('permission:manage-attendance')->name('attendance-logs.index');
     Route::get('/working-hours', [AdminWorkingHourController::class, 'index'])->middleware('permission:manage-attendance')->name('working-hours.index');
     Route::get('/working-hours/export', [AdminWorkingHourController::class, 'export'])->middleware('permission:manage-attendance')->name('working-hours.export');
+    Route::get('/working-hours/{id}', [AdminWorkingHourController::class, 'show'])->middleware('permission:manage-attendance')->name('working-hours.show');
 
     // Leave Request Management (HRD)
     Route::middleware('permission:approve-leaves')->group(function () {

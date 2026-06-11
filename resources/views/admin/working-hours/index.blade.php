@@ -45,6 +45,7 @@
                         <th class="px-4 py-3">{{ __('Total Working Hours') }}</th>
                         <th class="px-4 py-3">{{ __('Total Overtime') }}</th>
                         <th class="px-4 py-3">{{ __('Total Deficit') }}</th>
+                        <th class="px-4 py-3">{{ __('Actions') }}</th>
                     </tr>
                 </thead>
                 <tbody class="bg-white divide-y dark:divide-gray-700 dark:bg-gray-800">
@@ -95,6 +96,17 @@
                                 @else
                                     <span class="text-gray-500 dark:text-gray-400">-</span>
                                 @endif
+                            </td>
+
+                            <!-- Actions -->
+                            <td class="px-4 py-3 text-sm">
+                                <a href="{{ route('admin.working-hours.show', $user->id) }}" class="flex items-center justify-between px-2 py-2 text-sm font-medium leading-5 text-purple-600 rounded-lg dark:text-gray-400 focus:outline-none focus:shadow-outline-gray hover:bg-gray-100 dark:hover:bg-gray-700 w-max" aria-label="Detail">
+                                    <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                    </svg>
+                                    Detail
+                                </a>
                             </td>
                         </tr>
                     @empty
