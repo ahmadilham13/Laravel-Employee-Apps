@@ -128,6 +128,7 @@ class UserAttendanceController extends Controller
      *
      * @authenticated
      *
+     * @queryParam page int The page number to retrieve. Default: 1. Example: 1
      * @queryParam per_page int The number of records to return per page. Default: 15. Example: 10
      */
     public function logs(Request $request): JsonResponse
@@ -145,6 +146,73 @@ class UserAttendanceController extends Controller
                 'per_page' => $logs->perPage(),
                 'total' => $logs->total(),
             ],
+        ]);
+    }
+
+    /**
+     * Get Working Hours Summary
+     *
+     * Retrieves the employee's working hours summary for the specified month.
+     *
+     * @group Employee Attendance
+     *
+     * @authenticated
+     *
+     * @queryParam month string The month to filter by (format: YYYY-MM). Default: current month. Example: 2026-06
+     * @queryParam page int The page number to retrieve. Default: 1. Example: 1
+     * @queryParam per_page int The number of records to return per page. Default: 15. Example: 10
+     */
+    public function workingHours(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        $month = $request->query('month', now()->format('Y-m'));
+        try {
+            $parsedMonth = \Carbon\Carbon::parse($month . '-01');
+        } catch (\Exception $e) {
+            $parsedMonth = now();
+            $month = $parsedMonth->format('Y-m');
+        }
+
+        $query = \App\Models\Attendance::where('user_id', $user->id)
+            ->whereMonth('date', $parsedMonth->month)
+            ->whereYear('date', $parsedMonth->year);
+
+        $perPage = (int) $request->input('per_page', 15);
+        $attendances = (clone $query)->orderBy('date', 'desc')->paginate($perPage);
+
+        $monthlySummary = [
+            'total_work_minutes' => (clone $query)->sum('work_duration_minutes'),
+            'total_overtime_minutes' => (clone $query)->sum('overtime_minutes'),
+            'total_deficit_minutes' => (clone $query)->sum('deficit_minutes'),
+        ];
+
+        $startOfWeek = now()->startOfWeek();
+        $endOfWeek = now()->endOfWeek();
+
+        $weeklyQuery = \App\Models\Attendance::where('user_id', $user->id)
+            ->whereBetween('date', [$startOfWeek->toDateString(), $endOfWeek->toDateString()]);
+
+        $weeklySummary = [
+            'total_work_minutes' => (clone $weeklyQuery)->sum('work_duration_minutes'),
+            'total_overtime_minutes' => (clone $weeklyQuery)->sum('overtime_minutes'),
+            'total_deficit_minutes' => (clone $weeklyQuery)->sum('deficit_minutes'),
+        ];
+
+        return response()->json([
+            'status' => 'success',
+            'data' => [
+                'month' => $month,
+                'monthly_summary' => $monthlySummary,
+                'weekly_summary' => $weeklySummary,
+                'attendances' => AttendanceResource::collection($attendances),
+                'pagination' => [
+                    'current_page' => $attendances->currentPage(),
+                    'last_page' => $attendances->lastPage(),
+                    'per_page' => $attendances->perPage(),
+                    'total' => $attendances->total(),
+                ],
+            ]
         ]);
     }
 }

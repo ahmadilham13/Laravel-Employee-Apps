@@ -25,10 +25,14 @@ class UserLeaveRequestController extends Controller
      * @group Employee Leave Requests
      *
      * @authenticated
+     *
+     * @queryParam page int The page number to retrieve. Default: 1. Example: 1
+     * @queryParam per_page int The number of records to return per page. Default: 10. Example: 15
      */
     public function index(Request $request): AnonymousResourceCollection
     {
-        $requests = $this->leaveRequestService->getUserRequests($request->user()->id, 10);
+        $perPage = (int) $request->input('per_page', 10);
+        $requests = $this->leaveRequestService->getUserRequests($request->user()->id, $perPage);
 
         return LeaveRequestResource::collection($requests);
     }
