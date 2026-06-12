@@ -13,6 +13,8 @@
       {{ __('Dashboard') }}
     </h2>
 
+
+
     <!-- Welcome card with Live Clock & Date -->
     <div class="p-6 mb-8 bg-purple-600 rounded-lg shadow-md text-white grid gap-6 md:grid-cols-2 items-center">
       <div>
@@ -212,6 +214,105 @@
       </a>
       @endcan
     </div>
+
+    <!-- Weekly Admin Charts Section -->
+    @can('manage-attendance')
+        @if(isset($chartData))
+            <div class="mb-8">
+                <!-- Header and Filter -->
+                <div class="flex flex-col sm:flex-row justify-between items-center mb-4 gap-4">
+                    <h3 class="text-lg font-bold text-gray-800 dark:text-gray-200">
+                        Employee Weekly Stats ({{ $chartData['startDate'] }} - {{ $chartData['endDate'] }})
+                    </h3>
+                    <form method="GET" action="{{ route('dashboard') }}" class="flex items-center gap-2">
+                        <!-- Keep month filter so calendar stays in sync -->
+                        <input type="hidden" name="month" value="{{ request('month', now()->format('Y-m')) }}">
+                        <input type="week" name="week" value="{{ $chartData['weekInput'] }}" class="text-sm text-black dark:text-gray-300 border border-gray-300 dark:border-gray-650 dark:bg-gray-700 rounded-md focus:border-purple-400 focus:outline-none focus:shadow-outline-purple form-input" />
+                        <button type="submit" class="px-4 py-2 text-sm font-medium leading-5 text-white bg-purple-600 rounded-lg hover:bg-purple-700 focus:outline-none">
+                            Filter Week
+                        </button>
+                    </form>
+                </div>
+                
+                @if(count($chartData['labels']) > 0)
+                    <!-- Charts Grid -->
+                    <div class="grid gap-6 mb-8 md:grid-cols-3">
+                        <div class="min-w-0 p-4 bg-white rounded-lg shadow-xs dark:bg-gray-800">
+                            <h4 class="mb-4 font-semibold text-gray-800 dark:text-gray-300 text-center">Total Work (Hours)</h4>
+                            <canvas id="workChart"></canvas>
+                        </div>
+                        <div class="min-w-0 p-4 bg-white rounded-lg shadow-xs dark:bg-gray-800">
+                            <h4 class="mb-4 font-semibold text-gray-800 dark:text-gray-300 text-center">Total Overtime (Hours)</h4>
+                            <canvas id="overtimeChart"></canvas>
+                        </div>
+                        <div class="min-w-0 p-4 bg-white rounded-lg shadow-xs dark:bg-gray-800">
+                            <h4 class="mb-4 font-semibold text-gray-800 dark:text-gray-300 text-center">Total Deficit (Hours)</h4>
+                            <canvas id="deficitChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.9.3/Chart.min.js"></script>
+                    <script>
+                        document.addEventListener('DOMContentLoaded', function () {
+                            const chartData = @json($chartData);
+                            
+                            const commonOptions = {
+                                responsive: true,
+                                legend: { display: false },
+                                scales: { yAxes: [{ ticks: { beginAtZero: true } }] }
+                            };
+
+                            // Work Chart
+                            new Chart(document.getElementById('workChart'), {
+                                type: 'bar',
+                                data: {
+                                    labels: chartData.labels,
+                                    datasets: [{
+                                        label: 'Work Hours',
+                                        backgroundColor: '#7e3af2', // Windmill purple
+                                        data: chartData.workData,
+                                    }],
+                                },
+                                options: commonOptions
+                            });
+
+                            // Overtime Chart
+                            new Chart(document.getElementById('overtimeChart'), {
+                                type: 'bar',
+                                data: {
+                                    labels: chartData.labels,
+                                    datasets: [{
+                                        label: 'Overtime Hours',
+                                        backgroundColor: '#0694a2', // Windmill teal
+                                        data: chartData.overtimeData,
+                                    }],
+                                },
+                                options: commonOptions
+                            });
+
+                            // Deficit Chart
+                            new Chart(document.getElementById('deficitChart'), {
+                                type: 'bar',
+                                data: {
+                                    labels: chartData.labels,
+                                    datasets: [{
+                                        label: 'Deficit Hours',
+                                        backgroundColor: '#e02424', // Windmill red
+                                        data: chartData.deficitData,
+                                    }],
+                                },
+                                options: commonOptions
+                            });
+                        });
+                    </script>
+                @else
+                    <div class="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg text-center text-gray-500 dark:text-gray-400 border border-gray-200 dark:border-gray-700">
+                        No attendance data available for the selected week.
+                    </div>
+                @endif
+            </div>
+        @endif
+    @endcan
 
     @if($calendarData)
     <!-- Personal Attendance Calendar Section -->

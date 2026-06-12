@@ -28,8 +28,27 @@ class VerifyEmailController extends Controller
             return redirect()->intended(route('login', absolute: false).'?verified=1');
         }
 
-        if ($user->markEmailAsVerified()) {
-            $user->update(['status' => 'active']);
+        $verified = false;
+        \App\Models\User::withoutEvents(function () use ($user, &$verified) {
+            if ($user->markEmailAsVerified()) {
+                $user->update(['status' => 'active']);
+                $verified = true;
+            }
+        });
+
+        if ($verified) {
+            // Manually create the activity log without a causer (System)
+            activity()
+                ->performedOn($user)
+                ->event('updated')
+                ->withProperties([
+                    'attributes' => [
+                        'email_verified_at' => $user->email_verified_at,
+                        'status' => 'active'
+                    ]
+                ])
+                ->log('updated');
+
             event(new Verified($user));
         }
 

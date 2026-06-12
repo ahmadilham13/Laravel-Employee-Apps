@@ -22,18 +22,18 @@ Route::get('/dashboard', function (Request $request) {
     $user = auth()->user();
     $calendarData = null;
 
+    $monthInput = $request->input('month', now()->format('Y-m'));
+    try {
+        $parsedDate = Carbon::createFromFormat('Y-m', $monthInput);
+    } catch (Exception $e) {
+        $monthInput = now()->format('Y-m');
+        $parsedDate = Carbon::createFromFormat('Y-m', $monthInput);
+    }
+
+    $year = $parsedDate->year;
+    $month = $parsedDate->month;
+
     if ($user->contract_id || $user->attendances()->exists()) {
-        $monthInput = $request->input('month', now()->format('Y-m'));
-        try {
-            $parsedDate = Carbon::createFromFormat('Y-m', $monthInput);
-        } catch (Exception $e) {
-            $monthInput = now()->format('Y-m');
-            $parsedDate = Carbon::createFromFormat('Y-m', $monthInput);
-        }
-
-        $year = $parsedDate->year;
-        $month = $parsedDate->month;
-
         $attendances = $user->attendances()
             ->whereYear('date', $year)
             ->whereMonth('date', $month)
@@ -52,7 +52,45 @@ Route::get('/dashboard', function (Request $request) {
         ];
     }
 
-    return view('dashboard', compact('calendarData'));
+    $chartData = null;
+    if ($user->can('manage-attendance')) {
+        $weekInput = $request->input('week', now()->format('Y-\WW'));
+        $weekYear = (int) substr($weekInput, 0, 4);
+        $weekNumber = (int) substr($weekInput, 6);
+        
+        $startDate = \Carbon\Carbon::now()->setISODate($weekYear, $weekNumber)->startOfWeek();
+        $endDate = \Carbon\Carbon::now()->setISODate($weekYear, $weekNumber)->endOfWeek();
+
+        $employeeStats = \App\Models\Attendance::with('user')
+            ->whereBetween('date', [$startDate->format('Y-m-d'), $endDate->format('Y-m-d')])
+            ->selectRaw('user_id, SUM(work_duration_minutes) as total_work, SUM(overtime_minutes) as total_overtime, SUM(deficit_minutes) as total_deficit')
+            ->groupBy('user_id')
+            ->get();
+
+        $labels = [];
+        $workData = [];
+        $overtimeData = [];
+        $deficitData = [];
+
+        foreach ($employeeStats as $stat) {
+            $labels[] = $stat->user->name ?? 'Unknown';
+            $workData[] = round($stat->total_work / 60, 2);
+            $overtimeData[] = round($stat->total_overtime / 60, 2);
+            $deficitData[] = round($stat->total_deficit / 60, 2);
+        }
+
+        $chartData = [
+            'labels' => $labels,
+            'workData' => $workData,
+            'overtimeData' => $overtimeData,
+            'deficitData' => $deficitData,
+            'weekInput' => $weekInput,
+            'startDate' => $startDate->format('d M Y'),
+            'endDate' => $endDate->format('d M Y'),
+        ];
+    }
+
+    return view('dashboard', compact('calendarData', 'chartData'));
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
