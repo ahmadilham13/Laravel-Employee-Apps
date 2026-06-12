@@ -191,28 +191,6 @@
         </div>
       </div>
       @endcan
-
-      @can('view-attendance')
-      <!-- Card: Quick Navigation -->
-      <a href="{{ route('attendance.index') }}" class="flex items-center p-4 bg-white rounded-lg shadow-xs dark:bg-gray-800 border border-gray-150 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-150 group">
-        <div class="p-3 mr-4 text-purple-500 bg-purple-100 rounded-full dark:text-purple-100 dark:bg-purple-500">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 009 15.571m-2.083-.38A8.005 8.005 0 017 8.084m10 8.084a8.005 8.005 0 00.3-2.735m-.32-3.138a8.005 8.005 0 00-3.41-3.41m-1.11 1.11A8.004 8.004 0 0011 8.084m1-4.084V4m0 2.184V12"></path>
-          </svg>
-        </div>
-        <div>
-          <p class="mb-1 text-sm font-medium text-gray-600 dark:text-gray-400">
-            {{ __('Kehadiran') }}
-          </p>
-          <span class="text-xs font-semibold text-purple-600 dark:text-purple-400 flex items-center">
-            {{ __('Mulai Absen / Log') }}
-            <svg class="w-4 h-4 ml-1 transform transition-transform duration-150 group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-            </svg>
-          </span>
-        </div>
-      </a>
-      @endcan
     </div>
 
     <!-- Weekly Admin Charts Section -->

@@ -25,6 +25,8 @@ Route::prefix('v1')->group(function () {
         Route::post('/logout', [LoginController::class, 'logout']);
 
         Route::get('/user', [UserAttendanceController::class, 'me']);
+        Route::post('/user/profile-photo', [\App\Http\Controllers\Api\V1\UserProfileController::class, 'updatePhoto']);
+        
         Route::post('/attendance/checkin', [UserAttendanceController::class, 'checkin'])->middleware('permission:view-attendance');
         Route::post('/attendance/checkout', [UserAttendanceController::class, 'checkout'])->middleware('permission:view-attendance');
         Route::get('/attendance/logs', [UserAttendanceController::class, 'logs'])->middleware('permission:view-attendance');

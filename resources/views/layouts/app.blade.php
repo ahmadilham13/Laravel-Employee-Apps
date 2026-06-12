@@ -93,9 +93,12 @@
                   aria-label="Account"
                   aria-haspopup="true"
                 >
-                  <div class="w-8 h-8 rounded-full bg-purple-600 text-white flex items-center justify-center font-bold text-xs uppercase shadow-inner">
-                    {{ substr(Auth::user()->name, 0, 2) }}
-                  </div>
+                  <img
+                    class="object-cover w-8 h-8 rounded-full"
+                    src="{{ Auth::user()->profile_photo_url }}"
+                    alt="{{ Auth::user()->name }}"
+                    aria-hidden="true"
+                  />
                   <span class="text-sm font-medium text-gray-700 dark:text-gray-300 hidden sm:inline">{{ Auth::user()->name }}</span>
                 </button>
                 <template x-if="isProfileMenuOpen">

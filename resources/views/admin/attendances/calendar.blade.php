@@ -82,8 +82,8 @@
                             <!-- Sticky Employee Column -->
                             <td class="px-4 py-3 sticky left-0 bg-white dark:bg-gray-800 z-10 shadow-[2px_0_5px_rgba(0,0,0,0.05)]">
                                 <div class="flex items-center text-sm">
-                                    <div class="relative w-8 h-8 mr-3 rounded-full bg-purple-600 text-white flex items-center justify-center font-bold text-xs uppercase shadow-inner flex-shrink-0">
-                                        {{ substr($employee->name, 0, 2) }}
+                                    <div class="relative w-8 h-8 mr-3 rounded-full shadow-inner overflow-hidden flex-shrink-0">
+                                        <img src="{{ $employee->profile_photo_url }}" alt="{{ $employee->name }}" class="object-cover w-full h-full">
                                     </div>
                                     <div class="truncate">
                                         <p class="font-semibold text-gray-800 dark:text-gray-200 truncate" title="{{ $employee->name }}">{{ $employee->name }}</p>
