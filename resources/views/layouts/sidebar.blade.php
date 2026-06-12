@@ -133,9 +133,9 @@
 
             <!-- Staff Administration Dropdown -->
             @canany(['view-users', 'view-contracts', 'manage-attendance', 'approve-leaves'])
-              <li class="relative px-6 py-3" x-data="{ isStaffOpen: {{ request()->routeIs('admin.users.*') || request()->routeIs('admin.contracts.*') || request()->routeIs('admin.attendance-logs.*') || request()->routeIs('admin.leave-requests.*') ? 'true' : 'false' }} }">
+              <li class="relative px-6 py-3" x-data="{ isStaffOpen: {{ request()->routeIs('admin.users.*') || request()->routeIs('admin.contracts.*') || request()->routeIs('admin.attendance-logs.*') || request()->routeIs('admin.working-hours.*') || request()->routeIs('admin.leave-requests.*') ? 'true' : 'false' }} }">
                 <button
-                  class="inline-flex items-center justify-between w-full text-sm font-semibold transition-colors duration-150 hover:text-gray-800 dark:hover:text-gray-200 {{ request()->routeIs('admin.users.*') || request()->routeIs('admin.contracts.*') || request()->routeIs('admin.attendance-logs.*') || request()->routeIs('admin.leave-requests.*') ? 'text-gray-800 dark:text-gray-100' : '' }}"
+                  class="inline-flex items-center justify-between w-full text-sm font-semibold transition-colors duration-150 hover:text-gray-800 dark:hover:text-gray-200 {{ request()->routeIs('admin.users.*') || request()->routeIs('admin.contracts.*') || request()->routeIs('admin.attendance-logs.*') || request()->routeIs('admin.working-hours.*') || request()->routeIs('admin.leave-requests.*') ? 'text-gray-800 dark:text-gray-100' : '' }}"
                   @click="isStaffOpen = !isStaffOpen"
                   aria-haspopup="true"
                 >
@@ -544,9 +544,9 @@
 
             <!-- Staff Administration Dropdown -->
             @canany(['view-users', 'view-contracts', 'manage-attendance', 'approve-leaves'])
-              <li class="relative px-6 py-3" x-data="{ isStaffOpen: {{ request()->routeIs('admin.users.*') || request()->routeIs('admin.contracts.*') || request()->routeIs('admin.attendance-logs.*') || request()->routeIs('admin.leave-requests.*') ? 'true' : 'false' }} }">
+              <li class="relative px-6 py-3" x-data="{ isStaffOpen: {{ request()->routeIs('admin.users.*') || request()->routeIs('admin.contracts.*') || request()->routeIs('admin.attendance-logs.*') || request()->routeIs('admin.working-hours.*') || request()->routeIs('admin.leave-requests.*') ? 'true' : 'false' }} }">
                 <button
-                  class="inline-flex items-center justify-between w-full text-sm font-semibold transition-colors duration-150 hover:text-gray-800 dark:hover:text-gray-200 {{ request()->routeIs('admin.users.*') || request()->routeIs('admin.contracts.*') || request()->routeIs('admin.attendance-logs.*') || request()->routeIs('admin.leave-requests.*') ? 'text-gray-800 dark:text-gray-100' : '' }}"
+                  class="inline-flex items-center justify-between w-full text-sm font-semibold transition-colors duration-150 hover:text-gray-800 dark:hover:text-gray-200 {{ request()->routeIs('admin.users.*') || request()->routeIs('admin.contracts.*') || request()->routeIs('admin.attendance-logs.*') || request()->routeIs('admin.working-hours.*') || request()->routeIs('admin.leave-requests.*') ? 'text-gray-800 dark:text-gray-100' : '' }}"
                   @click="isStaffOpen = !isStaffOpen"
                   aria-haspopup="true"
                 >

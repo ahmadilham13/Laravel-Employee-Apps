@@ -20,6 +20,7 @@ class UserResource extends JsonResource
             'email' => $this->email,
             'profile_photo_url' => $this->profile_photo_url,
             'roles' => $this->roles->pluck('name'),
+            'permissions' => $this->getAllPermissions()->pluck('name'),
             'contract' => $this->contract ? [
                 'id' => $this->contract->id,
                 'name' => $this->contract->name,
