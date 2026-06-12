@@ -13,13 +13,15 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
+use Spatie\Activitylog\Traits\LogsActivity;
+use Spatie\Activitylog\LogOptions;
 
 #[Fillable(['name', 'email', 'password', 'contract_id', 'status', 'verification_sent_count'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
-    use HasApiTokens, HasFactory, HasRoles, Notifiable;
+    use HasApiTokens, HasFactory, HasRoles, Notifiable, LogsActivity;
 
     /**
      * Get the attributes that should be cast.
@@ -43,6 +45,38 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
+     * Send the email verification notification.
+     * We override this to catch exceptions so the app doesn't crash 
+     * if the mailer configuration is invalid.
+     */
+    public function sendEmailVerificationNotification()
+    {
+        try {
+            $this->notify(new \Illuminate\Auth\Notifications\VerifyEmail);
+        } catch (\Throwable $e) {
+            // Log the error natively to Laravel logs
+            \Illuminate\Support\Facades\Log::error('Failed to send verification email to ' . $this->email . ': ' . $e->getMessage());
+            
+            // Mark the activity log as failed
+            $pendingLog = \Spatie\Activitylog\Models\Activity::where('log_name', 'email')
+                ->where('properties->status', 'sending')
+                ->latest()
+                ->first();
+
+            if ($pendingLog) {
+                $props = $pendingLog->properties->toArray();
+                $props['status'] = 'failed';
+                $props['error'] = $e->getMessage();
+                
+                $pendingLog->update([
+                    'description' => 'Failed to send email: ' . ($props['subject'] ?? 'Unknown'),
+                    'properties' => $props,
+                ]);
+            }
+        }
+    }
+
+    /**
      * Get the attendance records for the user.
      */
     public function attendances(): HasMany
@@ -56,5 +90,16 @@ class User extends Authenticatable implements MustVerifyEmail
     public function leaveRequests(): HasMany
     {
         return $this->hasMany(LeaveRequest::class);
+    }
+
+    /**
+     * Get the options for the activity log.
+     */
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logOnly(['name', 'email', 'contract_id', 'status'])
+            ->logOnlyDirty()
+            ->dontSubmitEmptyLogs();
     }
 }

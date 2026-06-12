@@ -114,9 +114,15 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
 
     // Attendance Monitoring Logs (Admin)
     Route::get('/attendance-logs', [AttendanceLogController::class, 'index'])->middleware('permission:manage-attendance')->name('attendance-logs.index');
+    Route::get('/attendance-logs/{attendance}/edit', [AttendanceLogController::class, 'edit'])->middleware('permission:manage-attendance')->name('attendance-logs.edit');
+    Route::put('/attendance-logs/{attendance}', [AttendanceLogController::class, 'update'])->middleware('permission:manage-attendance')->name('attendance-logs.update');
+    
     Route::get('/working-hours', [AdminWorkingHourController::class, 'index'])->middleware('permission:manage-attendance')->name('working-hours.index');
     Route::get('/working-hours/export', [AdminWorkingHourController::class, 'export'])->middleware('permission:manage-attendance')->name('working-hours.export');
     Route::get('/working-hours/{id}', [AdminWorkingHourController::class, 'show'])->middleware('permission:manage-attendance')->name('working-hours.show');
+
+    // System Logs
+    Route::get('/activity-logs', [\App\Http\Controllers\Admin\ActivityLogController::class, 'index'])->middleware('permission:view-logs')->name('activity-logs.index');
 
     // Leave Request Management (HRD)
     Route::middleware('permission:approve-leaves')->group(function () {

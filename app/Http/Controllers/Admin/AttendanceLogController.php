@@ -64,4 +64,29 @@ class AttendanceLogController extends Controller
 
         return view('admin.attendances.index', compact('attendances', 'search', 'date'));
     }
+
+    /**
+     * Show the form for editing the specified attendance.
+     */
+    public function edit(\App\Models\Attendance $attendance): View
+    {
+        return view('admin.attendances.edit', compact('attendance'));
+    }
+
+    /**
+     * Update the specified attendance in storage.
+     */
+    public function update(Request $request, \App\Models\Attendance $attendance)
+    {
+        $validated = $request->validate([
+            'checkin_time' => ['nullable', 'date_format:H:i:s'],
+            'checkout_time' => ['nullable', 'date_format:H:i:s'],
+            'checkin_status' => ['required', 'string', 'in:ontime,late'],
+            'checkout_status' => ['nullable', 'string', 'in:normal,early_leaving'],
+        ]);
+
+        $attendance->update($validated);
+
+        return redirect()->route('admin.attendance-logs.index')->with('success', 'Attendance record updated successfully.');
+    }
 }

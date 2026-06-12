@@ -75,8 +75,9 @@
                         <th class="px-4 py-3">{{ __('Shift Contract') }}</th>
                         <th class="px-4 py-3">{{ __('Date') }}</th>
                         <th class="px-4 py-3">{{ __('Check-In Info') }}</th>
-                        <th class="px-4 py-3">{{ __('Check-Out Info') }}</th>
-                        <th class="px-4 py-3">{{ __('Early Reason') }}</th>
+                        <th class="px-4 py-3">{{ __('Checkout Status') }}</th>
+                        <th class="px-4 py-3">{{ __('Reason') }}</th>
+                        <th class="px-4 py-3 text-right">{{ __('Actions') }}</th>
                     </tr>
                 </thead>
                 <tbody class="bg-white divide-y dark:divide-gray-700 dark:bg-gray-800">
@@ -159,10 +160,17 @@
                                     <span class="text-xs text-gray-400 dark:text-gray-550 italic">-</span>
                                 @endif
                             </td>
+                            
+                            <!-- Actions -->
+                            <td class="px-4 py-3 text-sm text-right">
+                                <a href="{{ route('admin.attendance-logs.edit', $log) }}" class="text-indigo-600 dark:text-indigo-400 hover:text-indigo-900 dark:hover:text-indigo-300 font-medium">
+                                    {{ __('Edit') }}
+                                </a>
+                            </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="px-4 py-8 text-center text-gray-500 dark:text-gray-400">
+                            <td colspan="7" class="px-4 py-8 text-center text-gray-500 dark:text-gray-400">
                                 <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
                                 </svg>
