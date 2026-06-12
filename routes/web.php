@@ -82,6 +82,7 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     Route::get('/users', [UserController::class, 'index'])->middleware('permission:view-users')->name('users.index');
     Route::get('/users/create', [UserController::class, 'create'])->middleware('permission:create-users')->name('users.create');
     Route::post('/users', [UserController::class, 'store'])->middleware('permission:create-users')->name('users.store');
+    Route::post('/users/{user}/resend-verification', [UserController::class, 'resendVerification'])->middleware('permission:edit-users')->name('users.resend-verification');
     Route::get('/users/{user}/edit', [UserController::class, 'edit'])->middleware('permission:edit-users')->name('users.edit');
     Route::put('/users/{user}', [UserController::class, 'update'])->middleware('permission:edit-users')->name('users.update');
     Route::delete('/users/{user}', [UserController::class, 'destroy'])->middleware('permission:delete-users')->name('users.destroy');

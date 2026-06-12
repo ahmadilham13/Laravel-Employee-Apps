@@ -68,6 +68,19 @@
                 @enderror
             </label>
 
+            <!-- Status Selection -->
+            <label class="block text-sm">
+                <span class="text-gray-700 dark:text-gray-400 font-semibold">{{ __('Account Status') }}</span>
+                <select name="status" class="block w-full mt-1 text-sm dark:text-gray-300 dark:border-gray-600 dark:bg-gray-700 form-select focus:border-purple-400 focus:outline-none focus:shadow-outline-purple dark:focus:shadow-outline-gray rounded-md">
+                    <option value="active" {{ old('status', $user->status) == 'active' ? 'selected' : '' }}>Active</option>
+                    <option value="inactive" {{ old('status', $user->status) == 'inactive' ? 'selected' : '' }}>Inactive (Needs Email Verification)</option>
+                    <option value="blocked" {{ old('status', $user->status) == 'blocked' ? 'selected' : '' }}>Blocked</option>
+                </select>
+                @error('status')
+                    <span class="text-xs text-red-600 dark:text-red-400 mt-1 block">{{ $message }}</span>
+                @enderror
+            </label>
+
             <!-- Roles -->
             <div class="space-y-2 pt-2">
                 <span class="text-gray-700 dark:text-gray-400 font-semibold text-sm block">{{ __('Assign Roles') }}</span>

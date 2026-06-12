@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Services\ContractService;
 use App\Services\RoleService;
 use App\Services\UserService;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -60,10 +61,15 @@ class UserController extends Controller
             'contract_id' => ['nullable', 'exists:contracts,id'],
         ]);
 
-        $this->userService->createUser($validated);
+        $validated['status'] = 'inactive';
+        $validated['verification_sent_count'] = 1;
+
+        $user = $this->userService->createUser($validated);
+
+        event(new Registered($user));
 
         return redirect()->route('admin.users.index')
-            ->with('success', 'User created successfully.');
+            ->with('success', 'User created successfully. Verification email sent.');
     }
 
     /**
@@ -90,6 +96,7 @@ class UserController extends Controller
             'roles' => ['required', 'array'],
             'roles.*' => ['exists:roles,name'],
             'contract_id' => ['nullable', 'exists:contracts,id'],
+            'status' => ['required', Rule::in(['active', 'inactive', 'blocked'])],
         ]);
 
         $this->userService->updateUser($user, $validated);
@@ -112,5 +119,25 @@ class UserController extends Controller
 
         return redirect()->route('admin.users.index')
             ->with('success', 'User deleted successfully.');
+    }
+
+    /**
+     * Resend verification email to user.
+     */
+    public function resendVerification(User $user): RedirectResponse
+    {
+        if ($user->hasVerifiedEmail()) {
+            return redirect()->route('admin.users.index')
+                ->with('error', 'User email is already verified.');
+        }
+
+        $user->sendEmailVerificationNotification();
+        
+        $user->update([
+            'verification_sent_count' => $user->verification_sent_count + 1
+        ]);
+
+        return redirect()->route('admin.users.index')
+            ->with('success', "Verification email sent to {$user->email}. (Total sent: {$user->verification_sent_count})");
     }
 }

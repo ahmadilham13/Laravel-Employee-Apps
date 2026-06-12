@@ -50,6 +50,22 @@ class LoginRequest extends FormRequest
             ]);
         }
 
+        $user = Auth::user();
+
+        if ($user->status === 'blocked') {
+            Auth::logout();
+            throw ValidationException::withMessages([
+                'email' => 'Akun Anda telah diblokir oleh Admin.',
+            ]);
+        }
+
+        if ($user->status === 'inactive') {
+            Auth::logout();
+            throw ValidationException::withMessages([
+                'email' => 'Akun belum aktif. Harap cek email Anda untuk verifikasi.',
+            ]);
+        }
+
         RateLimiter::clear($this->throttleKey());
     }
 
